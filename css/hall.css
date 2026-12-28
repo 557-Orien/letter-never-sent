@@ -1,0 +1,166 @@
+/* ============================================================
+   hall.css — 展厅容器（第一阶段为占位展厅，用于验证转场与返回）
+   后续每个展厅的版式将按模块追加，不改动首页展墙。
+   ============================================================ */
+
+.hall {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--navy);
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.014);
+  transition:
+    opacity 0.55s ease,
+    transform 0.62s var(--ease-out),
+    visibility 0s linear 0.62s;
+}
+.hall.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.55s ease,
+    transform 0.62s var(--ease-out),
+    visibility 0s linear 0s;
+}
+
+/* 纸本展厅（默认） */
+.hall[data-theme="paper"] {
+  background:
+    radial-gradient(120% 80% at 40% 10%, #FAF4E8 0%, #F3EAD9 52%, #E9DDC7 100%);
+}
+/* 信：更安静、边缘略暗 */
+.hall[data-theme="letter"] {
+  background:
+    radial-gradient(95% 75% at 50% 42%, #F8F1E3 0%, #EFE5D2 58%, #E2D5BD 100%);
+}
+/* 音乐厅：深咖暗场 */
+.hall[data-theme="dark"] {
+  color: var(--paper);
+  background:
+    radial-gradient(110% 85% at 72% 12%, #3B2818 0%, #2A1B10 48%, #180F09 100%);
+}
+/* 放映厅：近黑 */
+.hall[data-theme="cinema"] {
+  color: var(--paper);
+  background:
+    radial-gradient(120% 90% at 50% 0%, #1F150D 0%, #120B06 56%, #080503 100%);
+}
+
+.hall__frame {
+  width: var(--wall-w);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(14px, 1.8vw, 26px) 0 clamp(48px, 7vw, 96px);
+  display: flex;
+  flex-direction: column;
+}
+
+.hall__back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(12.5px, 0.95vw, 14px);
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  opacity: 0.74;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
+}
+.hall__back:hover,
+.hall__back:focus-visible {
+  opacity: 1;
+  transform: translateX(-3px);
+}
+.hall[data-theme="dark"] .hall__back:focus-visible,
+.hall[data-theme="cinema"] .hall__back:focus-visible {
+  outline-color: rgba(244, 243, 239, 0.62);
+}
+
+.hall__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(32px, 6vh, 90px) 3% clamp(40px, 8vh, 110px);
+}
+
+.hall__no {
+  margin: 0 0 18px;
+  font-family: var(--f-mono);
+  font-weight: 300;
+  font-size: clamp(13px, 1vw, 15px);
+  letter-spacing: 0.32em;
+  color: var(--slate);
+}
+.hall[data-theme="dark"] .hall__no,
+.hall[data-theme="cinema"] .hall__no { color: var(--mist); }
+
+.hall__title {
+  margin: 0 0 clamp(16px, 2vw, 26px);
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: clamp(36px, 4vw, 60px);
+  line-height: 1.18;
+  letter-spacing: 0.08em;
+}
+
+.hall__note {
+  margin: 0;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: var(--slate);
+}
+.hall[data-theme="dark"] .hall__note,
+.hall[data-theme="cinema"] .hall__note { color: var(--mist); }
+
+.hall__hint {
+  margin: clamp(28px, 4vh, 46px) 0 0;
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(12px, 0.92vw, 13.5px);
+  letter-spacing: 0.16em;
+  line-height: 1.9;
+  opacity: 0.52;
+  max-width: 34em;
+}
+
+/* 占位展厅的「下一板块」：与 01 卷尾的纸签同款，继续向前翻页 */
+.hall__next {
+  align-self: flex-start;
+  margin-top: clamp(26px, 4vh, 44px);
+  padding: 11px 24px 10px;
+  font-family: var(--f-hand);
+  font-size: clamp(16px, 1.3vw, 18px);
+  letter-spacing: 0.12em;
+  color: #5A4636;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid rgba(170, 138, 108, 0.42);
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(110, 80, 54, 0.1), 0 8px 14px -10px rgba(110, 80, 54, 0.26);
+  transform: rotate(-1.2deg);
+  cursor: pointer;
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease, background 0.3s ease;
+}
+.hall__next[hidden] { display: none !important; }
+.hall__next:hover,
+.hall__next:focus-visible {
+  background: #FFFFFF;
+  transform: rotate(0deg) translateY(-2px);
+  box-shadow: 0 4px 8px rgba(110, 80, 54, 0.12), 0 12px 18px -10px rgba(110, 80, 54, 0.28);
+}

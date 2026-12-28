@@ -1,0 +1,2636 @@
+/* ============================================================
+   wall.css — 首页「纸上的长信封」（v5 竖排长页）
+   1cqw = 信封宽度的 1%（信封宽 --sheet-w）
+   每个 .entry 自身也是容器：其内部 cqw 相对「物件自身宽度」
+   ============================================================ */
+
+/* ============================================================
+   1. 长信封本体（竖排，可长图滚动）
+   ============================================================ */
+.envelope {
+  position: relative;
+  z-index: 1;
+  width: var(--sheet-w);
+  container-type: inline-size;
+  isolation: isolate;
+  border-radius: 0.7cqw;
+  background-color: #F4E7CF;
+  background-image:
+    /* 茶渍 / 水彩晕染 */
+    radial-gradient(closest-side at 50% 50%, rgba(160, 104, 54, 0) 58%, rgba(160, 104, 54, 0.16) 64%, rgba(160, 104, 54, 0.05) 69%, rgba(160, 104, 54, 0) 73%),
+    radial-gradient(closest-side at 50% 50%, rgba(178, 106, 72, 0.13) 0%, rgba(178, 106, 72, 0.05) 42%, rgba(178, 106, 72, 0) 72%),
+    radial-gradient(closest-side at 50% 50%, rgba(118, 132, 92, 0.12) 0%, rgba(118, 132, 92, 0) 72%),
+    radial-gradient(closest-side at 50% 50%, rgba(150, 96, 52, 0.12) 0%, rgba(150, 96, 52, 0) 72%),
+    radial-gradient(closest-side at 50% 50%, rgba(176, 110, 80, 0.1) 0%, rgba(176, 110, 80, 0) 72%),
+    /* 纸面受光：左上亮、底部略沉 */
+    radial-gradient(90% 26% at 16% 0%, rgba(255, 251, 240, 0.95) 0%, rgba(255, 251, 240, 0) 62%),
+    linear-gradient(180deg, rgba(255, 246, 226, 0.34) 0%, rgba(255, 246, 226, 0) 8%, rgba(120, 82, 44, 0) 74%, rgba(108, 72, 38, 0.2) 100%),
+    linear-gradient(127deg, #FFFEF8 0%, #FEF8EA 30%, #FCF0D8 62%, #F6E6C9 100%);
+  background-size:
+    34cqw 22cqw, 30cqw 26cqw, 36cqw 30cqw, 32cqw 26cqw, 28cqw 24cqw,
+    100% 100%, 100% 100%, 100% 100%;
+  background-position:
+    82cqw 66cqw, 10cqw 172cqw, 70cqw 268cqw, 4cqw 358cqw, 62cqw 440cqw,
+    0 0, 0 0, 0 0;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 0.2cqw 0.4cqw rgba(var(--shadow-warm), 0.48),
+    0 1.4cqw 2.6cqw -0.4cqw rgba(var(--shadow-warm), 0.5),
+    0 4.2cqw 7.5cqw -1.4cqw rgba(var(--shadow-warm), 0.46),
+    0 9cqw 15cqw -4cqw rgba(var(--shadow-warm), 0.4),
+    inset 0 0.14cqw 0 rgba(255, 252, 242, 0.85),
+    inset 0 -0.4cqw 1.2cqw rgba(96, 62, 30, 0.22),
+    inset 0 2cqw 2.6cqw -1.4cqw rgba(96, 62, 30, 0.26),
+    inset 0 0 6cqw rgba(120, 82, 44, 0.1);
+  transition: transform 0.62s var(--ease-out), filter 0.62s ease;
+}
+
+/* 纸的褶皱起伏（漫反射打光贴图）：两层不同尺度的皱纹叠出层次 */
+.envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    url("../img/crumple.webp?v=7") 0 0 / 560px 560px repeat,
+    url("../img/crumple.webp?v=7") 149px 233px / 930px 930px repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+/* 纸纤维 + 细颗粒 + 四周压边 */
+.envelope::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    url("../img/grain.webp?v=7") 0 0 / 260px 260px repeat,
+    url("../img/texture-wall.webp?v=7") 0 0 / 680px 680px repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.2;
+  box-shadow: inset 0 0 0 0.1cqw rgba(110, 76, 42, 0.2);
+}
+
+/* 折信留下的两道折痕：亮面 + 暗面各一道细线，随纸微微起伏 */
+.sheet__crease {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,
+      rgba(255, 252, 240, 0) calc(31.9% - 0.2cqw),
+      rgba(255, 252, 240, 0.62) 31.9%,
+      rgba(114, 78, 42, 0.26) calc(31.9% + 0.13cqw),
+      rgba(114, 78, 42, 0.05) calc(31.9% + 0.55cqw),
+      rgba(255, 252, 240, 0) calc(31.9% + 1.1cqw)),
+    linear-gradient(180deg,
+      rgba(255, 252, 240, 0) calc(64.6% - 0.2cqw),
+      rgba(255, 252, 240, 0.5) 64.6%,
+      rgba(114, 78, 42, 0.22) calc(64.6% + 0.12cqw),
+      rgba(114, 78, 42, 0.04) calc(64.6% + 0.5cqw),
+      rgba(255, 252, 240, 0) calc(64.6% + 1cqw));
+  opacity: 0.85;
+}
+
+/* 向上打开的封舌 */
+.flap {
+  position: absolute;
+  left: 0.7cqw;
+  right: 0.7cqw;
+  bottom: calc(100% - 0.12cqw);
+  height: 17cqw;
+  z-index: 0;
+  clip-path: polygon(50% 0.8%, 100% 100%, 0 100%);
+  background-color: #E9D5B0;
+  background-image:
+    linear-gradient(0deg, rgba(255, 250, 236, 0.5) 0 1.4%, rgba(96, 62, 30, 0.26) 1.4% 2.8%, rgba(96, 62, 30, 0) 2.8%),
+    radial-gradient(70% 64% at 50% 100%, rgba(255, 246, 222, 0.62) 0%, rgba(255, 246, 222, 0) 70%),
+    linear-gradient(176deg, #F1E3C8 0%, #E7D3AE 48%, #D5BB90 100%);
+  filter: drop-shadow(0 -0.3cqw 0.8cqw rgba(var(--shadow-warm), 0.4));
+  transform: rotate(-0.5deg);
+  transform-origin: 50% 100%;
+}
+.flap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    url("../img/crumple.webp?v=7") 0 0 / 430px 430px repeat,
+    url("../img/texture-wall.webp?v=7") 0 0 / 560px 560px repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.28;
+}
+
+/* 手账式的点线边框 */
+.sheet__border {
+  position: absolute;
+  inset: 2.6cqw;
+  z-index: 2;
+  border: 0.16cqw dotted rgba(122, 88, 54, 0.4);
+  border-radius: 0.5cqw;
+  pointer-events: none;
+}
+
+/* 底部折片（向上折起，封着火漆） */
+.sheet__fold--bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 19cqw;
+  z-index: 2;
+  pointer-events: none;
+  background: url("../img/fold-bottom.svg") center bottom / 100% 100% no-repeat;
+}
+
+/* ============================================================
+   2. 信封抬头：标题 + 手写副题 + 邮票与邮戳
+   ============================================================ */
+.env__head {
+  position: relative;
+  z-index: 5;
+  padding: 7.6cqw 7.4cqw 0 8.6cqw;
+}
+
+.env__lead {
+  position: relative;
+  transform: rotate(-1.1deg);
+  transform-origin: 0 62%;
+  width: fit-content;
+}
+
+.env__en {
+  margin: 0 0 1.5cqw 0.72cqw;
+  font-family: var(--f-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.62cqw;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--ochre-deep);
+}
+
+.env__title {
+  margin: 0;
+  width: fit-content;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: 10.6cqw;
+  line-height: 0.94;
+  letter-spacing: 0.04em;
+  color: #2A1A0D;
+  text-shadow:
+    0 0.12cqw 0 rgba(255, 250, 236, 0.74),
+    0 0.36cqw 1.6cqw rgba(60, 34, 12, 0.16);
+}
+
+.env__sub {
+  margin: 2.1cqw 0 0 1.4cqw;
+  width: fit-content;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: 2.35cqw;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: #6A492A;
+  transform: rotate(-0.7deg);
+  text-shadow: 0 0.06cqw 0 rgba(255, 250, 236, 0.55);
+}
+
+/* ---------- 邮票 + 邮戳 ---------- */
+.env__postage {
+  position: absolute;
+  top: 7cqw;
+  right: 6.2cqw;
+  width: 25.6cqw;
+  height: 17.4cqw;
+  pointer-events: none;
+}
+
+.stamp {
+  position: absolute;
+  right: 0.4cqw;
+  top: 0.5cqw;
+  width: 11.4cqw;
+  aspect-ratio: 120 / 140;
+  display: block;
+  transform: rotate(2.2deg);
+  filter:
+    drop-shadow(0 0.12cqw 0.2cqw rgba(var(--shadow-warm), 0.4))
+    drop-shadow(0 0.6cqw 1cqw rgba(var(--shadow-warm), 0.28));
+}
+
+.stamp__inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.3cqw 1.1cqw 1.2cqw;
+  color: #6B4423;
+  background-color: #F5E8CD;
+  background-image:
+    radial-gradient(90% 70% at 26% 12%, rgba(255, 252, 242, 0.94) 0%, rgba(255, 252, 242, 0) 62%),
+    repeating-linear-gradient(0deg, rgba(110, 70, 36, 0.07) 0 1px, rgba(110, 70, 36, 0) 1px 4px),
+    linear-gradient(158deg, #F6E9D0 0%, #E9D3AA 56%, #D6B680 100%);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20120%20140%22%20width=%22120%22%20height=%22140%22%3E%20%3Cpath%20fill=%22%23ffffff%22%20fill-rule=%22evenodd%22%20d=%22M0%200%20H120%20V140%20H0%20Z%20M%201.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%201.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2011.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2011.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2021.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2021.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2031.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2031.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2041.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2041.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2051.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2051.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2061.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2061.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2071.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2071.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2081.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2081.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2091.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2091.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20101.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20101.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20111.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20111.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2012.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2012.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2022.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2022.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2032.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2032.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2042.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2042.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2052.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2052.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2062.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2062.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2072.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2072.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2082.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2082.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2092.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2092.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%20102.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%20102.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%20112.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%20112.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%20122.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%20122.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%20132.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%20132.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%22/%3E%20%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20120%20140%22%20width=%22120%22%20height=%22140%22%3E%20%3Cpath%20fill=%22%23ffffff%22%20fill-rule=%22evenodd%22%20d=%22M0%200%20H120%20V140%20H0%20Z%20M%201.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%201.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2011.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2011.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2021.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2021.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2031.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2031.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2041.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2041.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2051.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2051.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2061.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2061.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2071.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2071.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2081.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2081.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2091.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%2091.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20101.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20101.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20111.30%202.20%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20111.30%20137.80%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2012.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2012.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2022.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2022.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2032.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2032.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2042.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2042.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2052.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2052.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2062.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2062.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2072.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2072.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2082.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2082.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%2092.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%2092.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%20102.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%20102.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%20112.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%20112.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%20122.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%20122.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20-1.50%20132.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%20M%20114.10%20132.00%20a%203.70%203.70%200%201%200%207.40%200%20a%203.70%203.70%200%201%200%20-7.40%200%20Z%22/%3E%20%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  overflow: hidden;
+}
+
+.stamp__frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4cqw;
+  width: 100%;
+  height: 100%;
+  padding: 0.5cqw 0.3cqw;
+  border: 0.11cqw solid rgba(107, 68, 35, 0.62);
+  border-radius: 0.1cqw;
+}
+
+.stamp__top {
+  font-style: normal;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 0.64cqw;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  color: rgba(107, 68, 35, 0.88);
+}
+
+.stamp__year {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 2.25cqw;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: #5B381C;
+}
+
+.stamp__art {
+  position: relative;
+  display: block;
+  width: 4.3cqw;
+  height: 2cqw;
+  border: 0.1cqw solid rgba(107, 68, 35, 0.66);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.06cqw), rgba(107, 68, 35, 0.64) 50%, transparent calc(50% + 0.06cqw)),
+    linear-gradient(to top left, transparent calc(50% - 0.06cqw), rgba(107, 68, 35, 0.64) 50%, transparent calc(50% + 0.06cqw));
+}
+
+.stamp__no {
+  font-style: normal;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 0.62cqw;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  color: rgba(107, 68, 35, 0.82);
+}
+
+.postmark {
+  position: absolute;
+  right: 7cqw;
+  top: 2.7cqw;
+  width: 11.6cqw;
+  height: 11.6cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.36cqw;
+  border-radius: 50%;
+  border: 0.13cqw solid rgba(74, 46, 24, 0.6);
+  color: rgba(74, 46, 24, 0.7);
+  transform: rotate(-12deg);
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+.postmark::before {
+  content: "";
+  position: absolute;
+  inset: 0.66cqw;
+  border-radius: 50%;
+  border: 0.09cqw solid rgba(74, 46, 24, 0.5);
+}
+.postmark b {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 1.08cqw;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.postmark span {
+  font-family: var(--f-mono);
+  font-weight: 400;
+  font-size: 0.6cqw;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.postmark::after {
+  content: "";
+  position: absolute;
+  right: 9cqw;
+  top: 50%;
+  width: 8.6cqw;
+  height: 4.9cqw;
+  transform: translateY(-50%);
+  background: url("../img/cancel-waves.svg") right center / 100% 100% no-repeat;
+  opacity: 0.92;
+}
+
+/* ============================================================
+   3. 竖排物件流：错落、留白、可长图滚动
+   ============================================================ */
+.items {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 8cqw;
+  margin-top: 8.5cqw;
+}
+
+.entry {
+  --lift: 0;
+  --rot: 0deg;
+  --k: 4.6;
+  position: relative;
+  flex: none;
+  width: var(--w, 58cqw);
+  margin: var(--mt, 8cqw) 0 0 var(--ml, 0cqw);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  container-type: inline-size;
+  z-index: 3;
+  transform: rotate(var(--rot));
+  transform-origin: 50% 58%;
+  transition: transform 0.42s var(--ease-out);
+  isolation: isolate;
+}
+.entry.is-r {
+  margin-left: auto;
+  margin-right: var(--mr, 0cqw);
+}
+.entry:hover,
+.entry:focus-visible {
+  --lift: 1;
+  transform: translateY(-2.4%) rotate(calc(var(--rot) * 0.22));
+  z-index: 20;
+}
+.entry:focus-visible {
+  outline: 1.5px solid rgba(58, 42, 28, 0.62);
+  outline-offset: 8px;
+  border-radius: 3px;
+}
+.entry.is-lifting,
+.entry.is-lifting:hover {
+  --lift: 1;
+  z-index: 40;
+  transform: translateY(-1.4%) scale(1.035) rotate(calc(var(--rot) * 0.35));
+  transition-duration: 0.17s;
+}
+
+.entry__body {
+  position: relative;
+  display: block;
+}
+
+/* 统一叠一层纸纹 */
+.entry__body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: url("../img/grain.webp?v=7") 0 0 / 200px 200px;
+  opacity: 0.28;
+  mix-blend-mode: multiply;
+  border-radius: 1cqw;
+}
+
+/* 通用纸张投影：静止 / 悬停（接触影 + 暖色长投影） */
+.sh {
+  box-shadow:
+    0 calc(0.16cqw * var(--k) + var(--lift) * 0.08cqw * var(--k)) calc(0.34cqw * var(--k) + var(--lift) * 0.1cqw * var(--k)) rgba(var(--shadow-warm), calc(0.4 + var(--lift) * 0.08)),
+    0 calc((0.9cqw + var(--lift) * 0.35cqw) * var(--k)) calc((1.8cqw + var(--lift) * 0.45cqw) * var(--k)) rgba(var(--shadow-warm), calc(0.3 + var(--lift) * 0.06)),
+    0 calc((2.1cqw + var(--lift) * 0.6cqw) * var(--k)) calc((3.8cqw + var(--lift) * 0.8cqw) * var(--k)) rgba(var(--shadow-warm), calc(0.2 + var(--lift) * 0.05));
+  transition: box-shadow 0.42s var(--ease-out);
+}
+
+/* 半透明哑光胶带（暖色，带细丝纹） */
+.tape {
+  position: absolute;
+  z-index: 9;
+  display: block;
+  height: calc(1.02cqw * var(--k));
+  background:
+    linear-gradient(180deg, rgba(253, 246, 229, 0.86) 0%, rgba(242, 225, 190, 0.68) 55%, rgba(226, 203, 162, 0.72) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, rgba(255, 255, 255, 0) 1px 4px);
+  box-shadow: 0 calc(0.07cqw * var(--k)) calc(0.14cqw * var(--k)) rgba(60, 38, 16, 0.26);
+  opacity: 0.94;
+  clip-path: polygon(0 12%, 1.6% 2%, 98% 7%, 100% 0, 99.4% 90%, 97.6% 100%, 2.4% 94%, 0 100%);
+  pointer-events: none;
+}
+
+.tape--ochre {
+  background: linear-gradient(180deg, rgba(236, 200, 142, 0.88) 0%, rgba(190, 142, 84, 0.76) 58%, rgba(156, 111, 62, 0.8) 100%);
+  box-shadow: 0 0.08cqw 0.16cqw rgba(60, 40, 16, 0.26);
+}
+.tape--pine {
+  background: linear-gradient(180deg, rgba(124, 148, 128, 0.86) 0%, rgba(76, 99, 80, 0.78) 58%, rgba(53, 74, 60, 0.82) 100%);
+  box-shadow: 0 0.08cqw 0.16cqw rgba(20, 28, 18, 0.26);
+}
+
+/* 通用标签：编号 + 手写标题 */
+.entry__tag {
+  position: absolute;
+  z-index: 12;
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(0.46cqw * var(--k));
+  padding: calc(0.4cqw * var(--k)) calc(0.78cqw * var(--k)) calc(0.48cqw * var(--k));
+  background: #FCF7EA;
+  color: var(--ink);
+  white-space: nowrap;
+  box-shadow:
+    0 calc(0.08cqw * var(--k)) calc(0.18cqw * var(--k)) rgba(var(--shadow-warm), 0.28),
+    0 calc(0.42cqw * var(--k)) calc(0.8cqw * var(--k)) rgba(var(--shadow-warm), 0.24),
+    0 0 0 1px rgba(255, 252, 242, 0.7) inset;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+  pointer-events: none;
+}
+.entry:hover .entry__tag,
+.entry:focus-visible .entry__tag {
+  background: #FFFBF1;
+  box-shadow:
+    0 calc(0.1cqw * var(--k)) calc(0.22cqw * var(--k)) rgba(var(--shadow-warm), 0.3),
+    0 calc(0.58cqw * var(--k)) calc(1cqw * var(--k)) rgba(var(--shadow-warm), 0.26),
+    0 0 0 1px rgba(255, 252, 242, 0.8) inset;
+}
+.entry__tag b {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: calc(1.0cqw * var(--k));
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+}
+.entry__tag i {
+  font-style: normal;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: calc(1.7cqw * var(--k));
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+/* 每个物件的换算系数（= v4 的 100 / 占宽%） */
+.entry--q20 { --k: 4.098; }
+.entry--keywords { --k: 4.95; }
+.entry--best { --k: 5.102; }
+.entry--music { --k: 4.098; }
+.entry--books { --k: 4.717; }
+.entry--films { --k: 8.475; }
+.entry--journal { --k: 3.968; }
+.entry--letter { --k: 4.386; }
+
+/* ============================================================
+   4. 夹在竖排里的纸品杂物（拍立得复印页 / X 光片 / 线描画稿）
+   ============================================================ */
+.scrap {
+  position: relative;
+  flex: none;
+  z-index: 2;
+  width: var(--w, 26cqw);
+  margin: var(--mt, 6cqw) 0 0 var(--ml, 0cqw);
+  transform: rotate(var(--rot, 0deg));
+  pointer-events: none;
+}
+.scrap.is-r {
+  margin-left: auto;
+  margin-right: var(--mr, 0cqw);
+}
+.scrap__in {
+  position: relative;
+  display: block;
+}
+
+/* 拍立得样式的半调眼睛复印页 */
+.scrap--eye .scrap__in {
+  padding: 0.85cqw 0.85cqw 2.4cqw;
+  background-color: #FAF3E3;
+  background-image:
+    linear-gradient(168deg, rgba(255, 253, 245, 0.92) 0%, rgba(255, 253, 245, 0) 45%, rgba(70, 44, 20, 0.1) 100%);
+  box-shadow:
+    0 0.2cqw 0.4cqw rgba(var(--shadow-warm), 0.34),
+    0 1.3cqw 2.6cqw rgba(var(--shadow-warm), 0.26),
+    0 3.2cqw 5.4cqw rgba(var(--shadow-warm), 0.16);
+}
+.scrap--eye img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  filter: contrast(1.05) brightness(1.02) sepia(0.16);
+  mix-blend-mode: multiply;
+}
+
+/* X 光片式的 CD 扫描件 */
+.scrap--cd {
+  mix-blend-mode: multiply;
+  opacity: 0.86;
+}
+.scrap--cd img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+  filter: sepia(0.22) contrast(1.08) brightness(0.98);
+}
+
+/* 线描眼睛画稿：一张松动的纸 */
+.scrap--line .scrap__in {
+  padding: 0.8cqw 0.8cqw 1.4cqw;
+  background-color: #FAF4E4;
+  background-image:
+    linear-gradient(168deg, rgba(255, 253, 245, 0.9) 0%, rgba(255, 253, 245, 0) 48%, rgba(70, 44, 20, 0.1) 100%);
+  box-shadow:
+    0 0.2cqw 0.4cqw rgba(var(--shadow-warm), 0.32),
+    0 1.2cqw 2.4cqw rgba(var(--shadow-warm), 0.26),
+    0 3cqw 5cqw rgba(var(--shadow-warm), 0.15);
+}
+.scrap--line img {
+  width: 100%;
+  aspect-ratio: 1080 / 743;
+  object-fit: cover;
+  filter: contrast(1.06) sepia(0.14);
+  mix-blend-mode: multiply;
+}
+
+/* 杂物与桌面纸品共用的小胶带（尺寸按长信封宽度 cqw） */
+.scrap__tape {
+  position: absolute;
+  z-index: 5;
+  display: block;
+  height: 2.5cqw;
+  background:
+    linear-gradient(180deg, rgba(253, 246, 229, 0.9) 0%, rgba(242, 225, 190, 0.74) 55%, rgba(226, 203, 162, 0.78) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, rgba(255, 255, 255, 0) 1px 4px);
+  box-shadow: 0 0.16cqw 0.34cqw rgba(60, 38, 16, 0.28);
+  opacity: 0.94;
+  clip-path: polygon(0 12%, 1.6% 2%, 98% 7%, 100% 0, 99.4% 90%, 97.6% 100%, 2.4% 94%, 0 100%);
+  pointer-events: none;
+}
+
+/* ============================================================
+   5. 信尾：底部折片 + 火漆 + 手写「未寄出」
+   ============================================================ */
+.env__foot {
+  position: relative;
+  z-index: 5;
+  height: 28cqw;
+  margin-top: 6cqw;
+  pointer-events: none;
+}
+
+.seal {
+  position: absolute;
+  left: 50%;
+  bottom: 13.2cqw;
+  width: 11.4cqw;
+  height: 11.4cqw;
+  margin-left: -5.7cqw;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 2.4cqw;
+  letter-spacing: 0.04em;
+  color: rgba(252, 241, 237, 0.95);
+  text-shadow: 0 0.1cqw 0.12cqw rgba(40, 8, 8, 0.46);
+  background: radial-gradient(circle at 35% 28%, #BB6059 0%, #A14742 30%, #913A36 60%, #6F2927 100%);
+  border-radius: 47% 53% 52% 48% / 51% 46% 54% 49%;
+  box-shadow:
+    0 0.16cqw 0.32cqw rgba(var(--shadow-warm), 0.4),
+    0 0.7cqw 1.2cqw rgba(var(--shadow-warm), 0.34),
+    0 1.8cqw 3cqw rgba(var(--shadow-warm), 0.22),
+    inset 0 0.18cqw 0.28cqw rgba(255, 255, 255, 0.28),
+    inset 0 -0.26cqw 0.38cqw rgba(0, 0, 0, 0.38);
+  transform: rotate(-7deg);
+}
+.seal::before {
+  content: "";
+  position: absolute;
+  inset: -0.46cqw;
+  z-index: -1;
+  background: radial-gradient(circle at 42% 36%, #9E4642 0%, #8D3734 58%, #752B28 100%);
+  border-radius: 54% 46% 49% 51% / 47% 55% 45% 53%;
+  box-shadow: 0 0.18cqw 0.36cqw rgba(var(--shadow-warm), 0.34);
+}
+.seal::after {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  border: 0.14cqw solid rgba(255, 224, 214, 0.34);
+  box-shadow: inset 0 0 0 0.1cqw rgba(60, 12, 10, 0.22);
+}
+
+.env__note {
+  position: absolute;
+  left: 50%;
+  bottom: 20.4cqw;
+  margin-left: 7.4cqw;
+  z-index: 4;
+  font-family: var(--f-hand);
+  font-size: 3cqw;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: rgba(74, 46, 22, 0.82);
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  text-shadow: 0 0.08cqw 0 rgba(255, 250, 236, 0.55);
+}
+
+/* ============================================================
+   6. 桌面上的散落实物（宽屏时出现在长信封两侧）
+   ============================================================ */
+.desk-item {
+  position: absolute;
+  z-index: 0;
+  display: none;
+  margin: 0;
+  pointer-events: none;
+}
+.desk-item__in {
+  position: relative;
+  display: block;
+  transform: rotate(var(--rot, 0deg));
+}
+.desk-item__in img {
+  width: 100%;
+  height: auto;
+  filter: saturate(0.92) sepia(0.12) contrast(1.02);
+}
+.desk-item__rv {
+  position: relative;
+  display: block;
+}
+
+.tape--print {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  height: 25px;
+  background:
+    linear-gradient(180deg, rgba(253, 246, 229, 0.9) 0%, rgba(240, 222, 186, 0.76) 55%, rgba(224, 200, 158, 0.8) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, rgba(255, 255, 255, 0) 1px 4px);
+  box-shadow: 0 2px 4px rgba(60, 38, 16, 0.28);
+  opacity: 0.95;
+  clip-path: polygon(0 12%, 1.6% 2%, 98% 7%, 100% 0, 99.4% 90%, 97.6% 100%, 2.4% 94%, 0 100%);
+}
+
+@media (min-width: 1260px) {
+  .desk-item { display: block; }
+
+  .desk-item--snow {
+    left: calc(50% - 588px);
+    top: 700px;
+    width: 214px;
+  }
+  .desk-item--snow .desk-item__in {
+    --rot: -5.5deg;
+    padding: 11px 11px 46px;
+    background-color: #FBF6EA;
+    background-image: linear-gradient(168deg, rgba(255, 253, 246, 0.92) 0%, rgba(255, 253, 246, 0) 45%, rgba(70, 44, 20, 0.1) 100%);
+    box-shadow:
+      0 2px 4px rgba(var(--shadow-warm), 0.34),
+      0 14px 28px rgba(var(--shadow-warm), 0.28),
+      0 34px 58px rgba(var(--shadow-warm), 0.18);
+  }
+  .desk-item--snow .tape--print {
+    top: -12px;
+    left: 50%;
+    width: 88px;
+    margin-left: -44px;
+    transform: rotate(-4deg);
+  }
+
+  .desk-item--earphones {
+    right: calc(50% - 592px);
+    top: 2140px;
+    width: 206px;
+  }
+  .desk-item--earphones .desk-item__in {
+    --rot: 4.6deg;
+    padding: 11px 11px 46px;
+    background-color: #FBF6EA;
+    background-image: linear-gradient(168deg, rgba(255, 253, 246, 0.92) 0%, rgba(255, 253, 246, 0) 45%, rgba(70, 44, 20, 0.1) 100%);
+    box-shadow:
+      0 2px 4px rgba(var(--shadow-warm), 0.34),
+      0 14px 28px rgba(var(--shadow-warm), 0.28),
+      0 34px 58px rgba(var(--shadow-warm), 0.18);
+  }
+  .desk-item--earphones .tape--print {
+    top: -12px;
+    left: 50%;
+    width: 82px;
+    margin-left: -41px;
+    transform: rotate(3deg);
+  }
+}
+
+/* ============================================================
+   7. 滚动显现（长图往下滑时，物件依次浮现）
+   ============================================================ */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(4.6cqw);
+}
+html.js [data-reveal].in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 1.05s ease, transform 1.1s var(--ease-out);
+}
+html.js .desk-item [data-reveal] {
+  transform: translateY(42px);
+}
+
+/* ============================================================
+   8. 进入展厅：长信封推近并变暗
+   ============================================================ */
+html.is-to-hall .envelope {
+  transform: scale(1.028);
+  transform-origin: 50% 22%;
+  filter: brightness(0.6) saturate(0.88);
+}
+html.is-to-hall .entry { pointer-events: none; }
+html.is-to-hall .items,
+html.is-to-hall .desk-item,
+html.is-to-hall .flap {
+  opacity: 0.62;
+  transition: opacity 0.45s ease;
+}
+
+.scene-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #150C06;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+html.is-to-hall .scene-shade { opacity: 0.6; }
+
+/* ============================================================
+   9. 手机竖屏适配（默认竖排，窄屏时物件更宽、留白收紧）
+   ============================================================ */
+@media (max-width: 760px) {
+  .items { padding: 0 7cqw; margin-top: 8.5cqw; }
+  .env__head { padding: 10cqw 6cqw 0 8cqw; }
+  .env__en { font-size: 2.9cqw; margin: 0 0 2.4cqw 0.8cqw; }
+  .env__title { font-size: 11.6cqw; }
+  .env__sub { margin: 3.2cqw 0 0 1.6cqw; font-size: 4.3cqw; letter-spacing: 0.08em; }
+  .env__postage { top: 5.4cqw; right: 5cqw; width: 24cqw; height: 16cqw; }
+  .stamp { width: 11cqw; }
+  .stamp__inner { padding: 1.4cqw 1.1cqw 1.3cqw; }
+  .stamp__frame { gap: 0.5cqw; }
+  .stamp__top { font-size: 0.8cqw; }
+  .stamp__year { font-size: 2.4cqw; }
+  .stamp__art { width: 4.6cqw; height: 2.2cqw; border-width: 0.16cqw; }
+  .stamp__no { font-size: 0.8cqw; }
+  .postmark {
+    right: 6.4cqw;
+    top: 3.2cqw;
+    width: 11.4cqw;
+    height: 11.4cqw;
+    border-width: 0.26cqw;
+  }
+  .postmark::before { inset: 0.9cqw; border-width: 0.18cqw; }
+  .postmark b { font-size: 2.3cqw; letter-spacing: 0.02em; }
+  .postmark span { display: none; }
+  .postmark::after { right: 8.2cqw; width: 6.4cqw; height: 3.6cqw; }
+
+  .sheet__border { inset: 2.4cqw; border-width: 0.3cqw; border-radius: 0.9cqw; }
+
+  /* 竖屏：同样错落叠压——大小不一、左上一个右下，边角互相压住 */
+  .entry--q20       { --w: 74cqw !important; --ml: 0cqw !important; --mt: 8.5cqw !important; --rot: -1.4deg !important; }
+  .entry--keywords  { --w: 56cqw !important; --mr: -2cqw !important; --mt: -2cqw !important; --rot: 2.2deg !important; }
+  .entry--best      { --w: 58cqw !important; --ml: 0cqw !important; --mt: -6cqw !important; --rot: 1.6deg !important; }
+  .entry--music     { --w: 66cqw !important; --mr: 0cqw !important; --mt: -6cqw !important; --rot: -1.8deg !important; z-index: 4; }
+  .entry--books     { --w: 70cqw !important; --ml: 0cqw !important; --mt: -3cqw !important; --rot: -1.2deg !important; }
+  .entry--films     { --w: 36cqw !important; --mr: 1cqw !important; --mt: -8cqw !important; --rot: 3deg !important; }
+  .entry--journal   { --w: 78cqw !important; --ml: 0cqw !important; --mt: -5cqw !important; --rot: 1deg !important; z-index: 4; }
+  .entry--letter    { --w: 72cqw !important; --mr: 0cqw !important; --mt: -8cqw !important; --rot: -1.6deg !important; }
+
+  .scrap--eye  { --w: 40cqw !important; --ml: 0cqw !important; --mt: -20cqw !important; --rot: -4deg !important; }
+  .scrap--cd   { display: none; }
+  .scrap--line { --w: 46cqw !important; --ml: 0cqw !important; --mt: -24cqw !important; --rot: 3.4deg !important; }
+
+  .env__foot { height: 34cqw; margin-top: 4cqw; }
+  .seal { width: 15cqw; height: 15cqw; margin-left: -7.5cqw; bottom: 12.5cqw; font-size: 3.2cqw; }
+  .seal::before { inset: -0.7cqw; }
+  .seal::after { border-width: 0.22cqw; }
+  .env__note { bottom: 22cqw; margin-left: 9.6cqw; font-size: 4.8cqw; }
+
+  .flap { height: 15cqw; }
+
+  /* 手机：贴图瓦片缩小，皱纸纹理更清楚 */
+  .envelope::before {
+    background:
+      url("../img/crumple.webp?v=7") 0 0 / 400px 400px repeat,
+      url("../img/crumple.webp?v=7") 110px 170px / 660px 660px repeat;
+    opacity: 0.58;
+  }
+  .envelope::after {
+    background:
+      url("../img/grain.webp?v=7") 0 0 / 200px 200px repeat,
+      url("../img/texture-wall.webp?v=7") 0 0 / 440px 440px repeat;
+    opacity: 0.22;
+  }
+  .flap::before {
+    background:
+      url("../img/crumple.webp?v=7") 0 0 / 300px 300px repeat,
+      url("../img/texture-wall.webp?v=7") 0 0 / 380px 380px repeat;
+    opacity: 0.42;
+  }
+}
+
+/* ============================================================
+   10. 物件内部样式（由 v4 等比换算，保证各物件内部比例不变）
+   ============================================================ */
+/* ============================================================
+   物件内部样式（v5）
+   每个 .entry 自身即容器：以下所有 cqw 均相对「物件自身宽度」
+   数值由 v4 等比换算（100 / 旧占宽%），外观比例保持不变
+   ============================================================ */
+
+/* ---------- 01 年度20问 ---------- */
+
+.q20 { display: block; position: relative; aspect-ratio: 385 / 292; }
+
+.q20__sheet {
+  position: absolute;
+  display: block;
+  width: 90%;
+  aspect-ratio: 1.36 / 1;
+  border-radius: 0.328cqw;
+  transform-origin: 50% 55%;
+}
+.q20__sheet--c {
+  left: 0.8%;
+  top: 4.098cqw;
+  transform: rotate(-2.8deg);
+  background: linear-gradient(160deg, #B4BEA5 0%, #93A086 100%);
+}
+.q20__sheet--b {
+  left: 5.0%;
+  top: 2.541cqw;
+  transform: rotate(1.8deg);
+  background: linear-gradient(165deg, #EAD8B6 0%, #D9C097 100%);
+}
+.q20__sheet--a {
+  left: 5.6%;
+  top: 0;
+  transform: rotate(-0.7deg);
+  padding: 6.148cqw 6.762cqw 4.918cqw;
+  overflow: hidden;
+  background-color: #FBF5E6;
+  background-image:
+    radial-gradient(120% 90% at 22% 0%, rgba(255, 253, 245, 0.92) 0%, rgba(255, 253, 245, 0) 58%),
+    linear-gradient(104deg, rgba(96, 62, 30, 0.05) 0%, rgba(96, 62, 30, 0) 20%, rgba(96, 62, 30, 0) 80%, rgba(96, 62, 30, 0.08) 100%);
+}
+
+.q20__kicker {
+  display: block;
+  font-family: var(--f-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 3.525cqw;
+  letter-spacing: 0.03em;
+  color: var(--ochre-deep);
+  line-height: 1;
+}
+.q20__title {
+  display: block;
+  width: fit-content;
+  margin: 2.049cqw 0 2.705cqw 0.04em;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: 12.5cqw;
+  line-height: 1;
+  letter-spacing: 0.045em;
+  color: var(--ink);
+  transform: rotate(-1.1deg);
+}
+.q20__rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 6.352cqw;
+  counter-reset: q;
+  margin-top: 0.41cqw;
+}
+.q20__row {
+  position: relative;
+  display: block;
+  height: 4.242cqw;
+  border-bottom: 0.225cqw solid rgba(120, 86, 52, 0.3);
+  counter-increment: q;
+}
+.q20__row::before {
+  content: counter(q, decimal-leading-zero);
+  position: absolute;
+  left: 0.164cqw;
+  top: 0.738cqw;
+  font-family: var(--f-mono);
+  font-weight: 300;
+  font-size: 2.459cqw;
+  letter-spacing: 0.06em;
+  color: var(--slate);
+}
+
+/* 描图纸片 + 小胶带 */
+.q20__vellum {
+  position: absolute;
+  right: 4.918cqw;
+  top: 4.713cqw;
+  width: 30%;
+  height: 37%;
+  transform: rotate(4.5deg);
+  z-index: 3;
+  background-color: rgba(241, 228, 200, 0.62);
+  background-image: repeating-linear-gradient(0deg, rgba(120, 86, 52, 0) 0 2.295cqw, rgba(120, 86, 52, 0.16) 2.295cqw 2.5cqw);
+  border: 0.225cqw solid rgba(255, 251, 240, 0.85);
+  box-shadow: 0 0.492cqw 1.23cqw rgba(60, 38, 16, 0.2);
+  backdrop-filter: blur(0.205cqw);
+  -webkit-backdrop-filter: blur(0.205cqw);
+}
+.q20__tape {
+  top: 1.434cqw;
+  right: 1.025cqw;
+  width: 22.951cqw;
+  transform: rotate(9deg);
+  z-index: 4;
+}
+.q20__tag {
+  top: -2.295cqw;
+  right: -2.459cqw;
+  transform: rotate(2.2deg);
+}
+
+/* ---------- 02 年度关键词 ---------- */
+
+.kw { display: block; position: relative; aspect-ratio: 280 / 208; }
+
+.kw__back {
+  position: absolute;
+  left: -1.5%;
+  top: 8.5%;
+  width: 98%;
+  height: 85%;
+  z-index: 0;
+  background: linear-gradient(150deg, #3E594D 0%, #4C6A5B 50%, #344C40 100%);
+  transform: rotate(-4.2deg);
+  clip-path: polygon(0 2%, 4% 0, 100% 1%, 98% 96%, 92% 99%, 86% 96.5%, 79% 100%, 72% 97%, 65% 99.4%, 58% 96.6%, 50% 99.2%, 43% 96.8%, 36% 99.6%, 28% 97%, 20% 99.2%, 12% 96.5%, 5% 98.6%, 0 96%);
+  filter: drop-shadow(0 0.594cqw 1.089cqw rgba(40, 26, 12, 0.26)) drop-shadow(0 2.97cqw 4.455cqw rgba(40, 26, 12, 0.18));
+}
+
+.kw__wrap {
+  position: absolute;
+  left: 4.4%;
+  top: 0;
+  right: 0;
+  bottom: 1.5%;
+  z-index: 1;
+  display: block;
+  filter:
+    drop-shadow(0 0.594cqw 0.99cqw rgba(50, 30, 12, calc(0.26 + var(--lift) * 0.05)))
+    drop-shadow(0 3.713cqw 5.446cqw rgba(50, 30, 12, calc(0.2 + var(--lift) * 0.05)));
+  transition: filter 0.42s var(--ease-out);
+}
+.kw__note {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 9.158cqw 8.416cqw 5.941cqw;
+  background-color: #FBF4E1;
+  background-image:
+    radial-gradient(90% 60% at 18% 4%, rgba(255, 253, 245, 0.88) 0%, rgba(255, 253, 245, 0) 58%),
+    linear-gradient(176deg, rgba(90, 58, 28, 0) 58%, rgba(90, 58, 28, 0.08) 100%);
+  clip-path: polygon(1% 1.6%, 3% 0, 100% 0, 100% 93.5%, 96.5% 97.8%, 91% 95.6%, 86% 99.2%, 80% 96.8%, 74% 99.6%, 68% 96.6%, 62% 98.4%, 56% 95.8%, 50% 98.8%, 44% 96.7%, 38% 99.4%, 31% 96.5%, 25% 98.2%, 19% 95.7%, 13% 98.6%, 7% 96.8%, 0 98.4%);
+}
+.kw__title {
+  display: block;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: 13.861cqw;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  margin-bottom: 3.861cqw;
+  transform: rotate(-1.2deg);
+  transform-origin: 0 60%;
+}
+.kw__line {
+  display: flex;
+  align-items: flex-end;
+  height: 12.624cqw;
+  padding: 0 1.733cqw 1.287cqw;
+  border-bottom: 0.347cqw solid rgba(150, 112, 72, 0.48);
+}
+.kw__line i {
+  font-style: normal;
+  font-family: var(--f-note);
+  font-size: 9.307cqw;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: rgba(74, 50, 26, 0.5);
+}
+.kw__line:nth-of-type(2n) i { transform: translateY(0.198cqw) rotate(-0.6deg); }
+.kw__line:nth-of-type(3n) i { transform: translateY(-0.149cqw) rotate(0.5deg); }
+.kw__mark {
+  position: absolute;
+  top: 10.396cqw;
+  right: 9.406cqw;
+  width: 6.139cqw;
+  height: 6.139cqw;
+  border-radius: 50%;
+  border: 0.693cqw solid rgba(156, 59, 50, 0.74);
+  transform: rotate(-16deg) scaleY(0.94);
+  box-shadow: inset 0 0 0 0.396cqw rgba(156, 59, 50, 0.18);
+  opacity: 0.85;
+}
+.kw__tape {
+  top: -2.079cqw;
+  left: 34%;
+  width: 27%;
+  transform: rotate(-3.4deg);
+  z-index: 4;
+}
+.kw__tag {
+  right: 0.495cqw;
+  bottom: -2.574cqw;
+  transform: rotate(-1.8deg);
+}
+
+/* ---------- 03 年度之最 ---------- */
+
+.best { display: block; position: relative; aspect-ratio: 280 / 204; }
+
+.best__card {
+  position: absolute;
+  left: 0;
+  top: 1%;
+  width: 65%;
+  aspect-ratio: 1.4 / 1;
+  display: block;
+  padding: 5.357cqw 5.612cqw 4.337cqw;
+  background-color: #FBF3E2;
+  background-image:
+    radial-gradient(110% 80% at 18% 0%, rgba(255, 253, 245, 0.9) 0%, rgba(255, 253, 245, 0) 60%);
+  transform: rotate(-2.8deg);
+  z-index: 2;
+}
+.best__clip {
+  position: absolute;
+  left: 11.224cqw;
+  top: -5.357cqw;
+  width: 3.673cqw;
+  height: 11.735cqw;
+  border: 0.485cqw solid rgba(74, 50, 28, 0.8);
+  border-radius: 2.551cqw 2.551cqw 2.296cqw 2.296cqw;
+  transform: rotate(7deg);
+  z-index: 3;
+  box-shadow: 0 0.255cqw 0.612cqw rgba(40, 26, 12, 0.26);
+}
+.best__clip::before {
+  content: "";
+  position: absolute;
+  left: 0.765cqw;
+  right: 0.765cqw;
+  top: 1.122cqw;
+  bottom: -2.041cqw;
+  border: 0.383cqw solid rgba(74, 50, 28, 0.62);
+  border-top: 0;
+  border-radius: 0 0 2.041cqw 2.041cqw;
+}
+.best__k {
+  display: block;
+  font-family: var(--f-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 3.878cqw;
+  letter-spacing: 0.02em;
+  color: var(--slate);
+  line-height: 1;
+}
+.best__t {
+  display: block;
+  width: fit-content;
+  margin: 2.143cqw 0 2.806cqw;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: 11.837cqw;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transform: rotate(-1deg);
+}
+.best__rows { display: block; }
+.best__rows span {
+  display: block;
+  height: 5.204cqw;
+  border-bottom: 0.306cqw solid rgba(150, 112, 72, 0.44);
+}
+.best__rows span::before {
+  content: "";
+  display: block;
+  width: 36%;
+  height: 1.327cqw;
+  margin: 1.735cqw 0 0 0.765cqw;
+  background: rgba(74, 50, 28, 0.2);
+  border-radius: 1.02cqw;
+}
+.best__rows span:nth-child(2)::before { width: 54%; }
+
+.best__ticket {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 45%;
+  aspect-ratio: 0.68 / 1;
+  display: block;
+  padding: 4.082cqw 3.673cqw 3.316cqw;
+  background-color: #BC9259;
+  background-image:
+    linear-gradient(158deg, #D4AE76 0%, #BC9157 46%, #9A7241 100%);
+  transform: rotate(3.2deg);
+  z-index: 3;
+  border-radius: 0.357cqw;
+}
+.best__ticket::before {
+  content: "";
+  position: absolute;
+  left: 3.673cqw;
+  right: 3.673cqw;
+  top: 28.061cqw;
+  border-top: 0.306cqw dashed rgba(42, 26, 12, 0.46);
+}
+.best__tk-h {
+  display: block;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 2.857cqw;
+  letter-spacing: 0.2em;
+  color: rgba(42, 26, 12, 0.8);
+  line-height: 1;
+}
+.best__tk-b {
+  display: block;
+  margin-top: 2.653cqw;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: 9.694cqw;
+  line-height: 1;
+  color: var(--ink);
+}
+.best__bars {
+  position: absolute;
+  left: 3.673cqw;
+  right: 3.673cqw;
+  bottom: 3.163cqw;
+  height: 7.908cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(42, 26, 12, 0.86) 0 0.357cqw,
+    transparent 0.357cqw 0.969cqw,
+    rgba(42, 26, 12, 0.86) 0.969cqw 1.48cqw,
+    transparent 1.48cqw 1.837cqw,
+    rgba(42, 26, 12, 0.86) 1.837cqw 2.041cqw,
+    transparent 2.041cqw 2.755cqw
+  );
+  opacity: 0.82;
+}
+.best__tape {
+  top: 2%;
+  left: 24%;
+  width: 22%;
+  transform: rotate(-8deg);
+  z-index: 4;
+}
+.best__tag {
+  left: -1.531cqw;
+  bottom: -2.653cqw;
+  transform: rotate(-2.2deg);
+}
+
+/* ---------- 04 音乐厅 ---------- */
+
+.rec { display: block; position: relative; aspect-ratio: 385 / 300; }
+
+.rec__sleeve {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 77.9%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  padding: 6.352cqw 6.352cqw 5.328cqw;
+  overflow: hidden;
+  border-radius: 0.328cqw;
+  color: var(--paper);
+  background-color: #2C1E14;
+  background-image:
+    radial-gradient(95% 80% at 14% 6%, rgba(214, 166, 108, 0.28) 0%, rgba(214, 166, 108, 0) 56%),
+    radial-gradient(80% 70% at 100% 100%, rgba(10, 6, 3, 0.55) 0%, rgba(10, 6, 3, 0) 62%),
+    linear-gradient(154deg, #46321F 0%, #2E2015 48%, #1B120B 100%);
+  z-index: 2;
+}
+.rec__sleeve::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 0.287cqw rgba(244, 235, 218, 0.16),
+    inset 0 -5.738cqw 9.016cqw rgba(8, 5, 2, 0.4);
+  pointer-events: none;
+}
+.rec__rings {
+  position: absolute;
+  right: -31.967cqw;
+  bottom: -33.607cqw;
+  width: 88.115cqw;
+  height: 88.115cqw;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(244, 235, 218, 0.18) 0 0.225cqw,
+    transparent 0.225cqw 1.926cqw
+  );
+  pointer-events: none;
+}
+.rec__k {
+  position: relative;
+  display: block;
+  font-family: var(--f-mono);
+  font-weight: 300;
+  font-size: 2.295cqw;
+  letter-spacing: 0.24em;
+  line-height: 1;
+  color: rgba(217, 199, 168, 0.92);
+}
+.rec__t {
+  position: relative;
+  display: block;
+  width: 1.06em;
+  margin: 8.197cqw 0 0 0.06em;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: 18.033cqw;
+  line-height: 1.02;
+  letter-spacing: 0;
+  word-break: break-all;
+  color: var(--paper);
+  text-shadow: 0 0.328cqw 0.902cqw rgba(8, 5, 2, 0.4);
+  transform: rotate(-1.5deg);
+}
+.rec__sub {
+  position: relative;
+  display: block;
+  margin-top: 3.197cqw;
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: 2.951cqw;
+  letter-spacing: 0.22em;
+  color: var(--mist);
+}
+.rec__lines {
+  position: absolute;
+  right: 6.352cqw;
+  bottom: 6.148cqw;
+  width: 18.033cqw;
+  display: block;
+  z-index: 2;
+}
+.rec__lines i {
+  display: block;
+  height: 0.225cqw;
+  margin-top: 1.721cqw;
+  background: rgba(244, 235, 218, 0.28);
+}
+.rec__lines i:nth-child(2) { width: 82%; margin-left: auto; }
+.rec__lines i:nth-child(3) { width: 60%; margin-left: auto; }
+.rec__dot {
+  position: absolute;
+  top: 6.352cqw;
+  right: 6.352cqw;
+  width: 2.541cqw;
+  height: 2.541cqw;
+  border-radius: 50%;
+  background: var(--wax);
+  box-shadow: 0 0 0 0.615cqw rgba(156, 59, 50, 0.32);
+  z-index: 2;
+}
+
+.rec__vinyl {
+  position: absolute;
+  left: 29.9%;
+  top: 50%;
+  width: 70.1%;
+  aspect-ratio: 1 / 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background-color: #13100D;
+  background-image:
+    conic-gradient(from 212deg at 50% 50%,
+      rgba(255, 240, 214, 0.18) 0deg,
+      rgba(255, 240, 214, 0) 34deg,
+      rgba(255, 240, 214, 0.11) 68deg,
+      rgba(255, 240, 214, 0) 118deg,
+      rgba(255, 240, 214, 0.14) 168deg,
+      rgba(255, 240, 214, 0) 220deg,
+      rgba(255, 240, 214, 0.09) 288deg,
+      rgba(255, 240, 214, 0) 340deg),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      #100D0A 0 0.348cqw,
+      #221B15 0.389cqw 0.717cqw,
+      #100D0A 0.758cqw 1.209cqw,
+      #1C1611 1.25cqw 1.619cqw
+    );
+  z-index: 1;
+  box-shadow:
+    0.246cqw 0.574cqw 1.23cqw rgba(var(--shadow-warm), calc(0.32 + var(--lift) * 0.05)),
+    0 3.689cqw 7.377cqw rgba(var(--shadow-warm), calc(0.26 + var(--lift) * 0.05)),
+    0 7.377cqw 13.115cqw rgba(var(--shadow-warm), 0.16);
+}
+.rec__label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #2C1E14 0 7%, rgba(44, 30, 20, 0) 7.6%),
+    radial-gradient(circle at 50% 50%, #F7EFDF 0 55%, #DFCFB0 55.5% 58%, #F7EFDF 58.5% 100%);
+  box-shadow: inset 0 0 0 0.287cqw rgba(70, 44, 22, 0.26);
+}
+.rec__label::after {
+  content: "";
+  position: absolute;
+  inset: 19%;
+  border-radius: 50%;
+  border: 0.225cqw solid rgba(70, 44, 22, 0.26);
+}
+.rec__label i {
+  position: absolute;
+  left: 50%;
+  top: 21%;
+  transform: translateX(-50%) rotate(-14deg);
+  font-style: normal;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 2.254cqw;
+  letter-spacing: 0.14em;
+  color: var(--navy);
+}
+.rec__tag {
+  left: 5.123cqw;
+  bottom: 4.713cqw;
+  transform: rotate(-2deg);
+  z-index: 3;
+}
+
+/* ---------- 05 书籍 ---------- */
+
+.book { display: block; position: relative; aspect-ratio: 329 / 225; }
+
+.book__cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 1.038cqw 1.415cqw 1.415cqw 1.038cqw;
+  background-color: var(--pine);
+  background-image:
+    linear-gradient(96deg, rgba(22, 30, 18, 0.42) 0%, rgba(22, 30, 18, 0) 9%, rgba(255, 252, 240, 0.1) 12%, rgba(255, 252, 240, 0) 20%),
+    linear-gradient(135deg, #6B7D53 0%, #50633F 46%, #3A4B30 100%);
+  z-index: 2;
+}
+.book__cover::before {
+  content: "";
+  position: absolute;
+  inset: 1.415cqw 1.415cqw 1.698cqw;
+  border-radius: 0.472cqw;
+  background: #FBF5E7;
+  box-shadow: inset 0 0 2.594cqw rgba(70, 44, 20, 0.2);
+}
+.book__pages {
+  position: absolute;
+  inset: 3.208cqw 3.019cqw 3.585cqw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(180deg, #FCF7EA 0%, #F6EEDD 100%);
+  border-radius: 0.283cqw;
+  overflow: hidden;
+}
+.book__pages::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 15%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(70, 44, 20, 0) 0%, rgba(70, 44, 20, 0.22) 50%, rgba(70, 44, 20, 0) 100%);
+  pointer-events: none;
+}
+.book__page {
+  display: flex;
+  flex-direction: column;
+  padding: 5.094cqw 5.66cqw 4.717cqw;
+  min-width: 0;
+}
+.book__page--l { padding-left: 6.368cqw; }
+.book__page--r {
+  background: linear-gradient(270deg, rgba(70, 44, 20, 0.06) 0%, rgba(70, 44, 20, 0) 26%, rgba(255, 252, 242, 0.5) 100%);
+}
+.book__k {
+  display: block;
+  font-family: var(--f-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 3.491cqw;
+  letter-spacing: 0.02em;
+  color: var(--slate);
+  line-height: 1;
+}
+.book__t {
+  display: block;
+  margin-top: 3.868cqw;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: 8.585cqw;
+  line-height: 1.08;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  transform: rotate(-1deg);
+  transform-origin: 0 60%;
+}
+.book__a {
+  display: block;
+  margin-top: 2.453cqw;
+  font-family: var(--f-note);
+  font-size: 5.566cqw;
+  line-height: 1.1;
+  color: rgba(58, 42, 28, 0.84);
+}
+.book__date {
+  display: block;
+  margin-top: 2.075cqw;
+  font-family: var(--f-note);
+  font-size: 5cqw;
+  line-height: 1.1;
+  color: var(--slate);
+}
+.book__ex {
+  display: block;
+  font-family: var(--f-hand);
+  font-size: 7.358cqw;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.book__by {
+  display: block;
+  margin-top: 0.6cqw;
+  text-align: right;
+  font-family: var(--f-hand);
+  font-size: 5.6cqw;
+  line-height: 1.1;
+  color: var(--slate);
+}
+.book__ln {
+  display: block;
+  height: 6.226cqw;
+  border-bottom: 0.259cqw solid rgba(150, 112, 72, 0.4);
+}
+.book__ln:first-of-type { margin-top: 1.698cqw; }
+.book__note {
+  display: block;
+  margin-top: 2.642cqw;
+  font-family: var(--f-note);
+  font-size: 5.283cqw;
+  line-height: 1.1;
+  color: var(--slate);
+}
+.book__curl {
+  position: absolute;
+  right: 3.302cqw;
+  top: 3.396cqw;
+  width: 9.906cqw;
+  height: 9.906cqw;
+  z-index: 4;
+  background: linear-gradient(225deg, #F7EFE0 0%, #EEE3CE 42%, #D5C6AC 50%, #FCF6E8 52%, #EFE6D2 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  box-shadow: -0.66cqw 0.755cqw 1.415cqw rgba(70, 44, 20, 0.28);
+  pointer-events: none;
+}
+.book__ribbon {
+  position: absolute;
+  left: 52.3%;
+  top: 4.009cqw;
+  width: 3.491cqw;
+  height: 73%;
+  background: linear-gradient(180deg, #AE4E49 0%, #9C3B32 55%, #7C2B25 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+  box-shadow: 0 0.566cqw 1.132cqw rgba(40, 26, 12, 0.34);
+  z-index: 5;
+  pointer-events: none;
+}
+.book__tab {
+  position: absolute;
+  right: -2.594cqw;
+  display: block;
+  width: 7.311cqw;
+  height: 3.585cqw;
+  border-radius: 0 0.66cqw 0.66cqw 0;
+  z-index: 1;
+  box-shadow: 0 0.33cqw 0.66cqw rgba(40, 26, 12, 0.26);
+}
+.book__tab--1 { top: 21%; background: var(--pine); }
+.book__tab--2 { top: 33%; background: var(--ochre); }
+.book__tag {
+  left: 7.075cqw;
+  bottom: 6.604cqw;
+  transform: rotate(-2.4deg);
+  z-index: 7;
+}
+
+/* ---------- 06 电影 ---------- */
+
+.film { display: block; position: relative; aspect-ratio: 168 / 292; }
+
+.film__wrap {
+  position: absolute;
+  inset: 0;
+  display: block;
+  filter:
+    drop-shadow(0 1.017cqw 1.864cqw rgba(var(--shadow-warm), calc(0.28 + var(--lift) * 0.05)))
+    drop-shadow(0 7.203cqw 11.017cqw rgba(var(--shadow-warm), calc(0.24 + var(--lift) * 0.05)));
+  transition: filter 0.42s var(--ease-out);
+}
+.film__ticket {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 9.492cqw 8.051cqw 7.627cqw;
+  color: var(--ink);
+  background-color: #F3E8D1;
+  background-image:
+    linear-gradient(180deg, rgba(255, 253, 245, 0.82) 0%, rgba(255, 253, 245, 0) 30%, rgba(120, 86, 52, 0.14) 100%),
+    repeating-linear-gradient(0deg, rgba(70, 44, 20, 0.03) 0 0.763cqw, rgba(70, 44, 20, 0) 0.763cqw 2.034cqw);
+  clip-path: polygon(0 0, 100% 0, 100% 98.6%, 96% 99.4%, 90% 98.6%, 83% 99.9%, 76% 99%, 69% 99.8%, 61% 98.8%, 54% 99.6%, 47% 98.9%, 39% 100%, 32% 99%, 25% 99.7%, 18% 98.7%, 11% 99.5%, 5% 98.8%, 0 99.4%);
+}
+.film__ticket::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3.559cqw;
+  background: var(--navy);
+  opacity: 0.92;
+}
+.film__top { display: block; }
+.film__k {
+  display: block;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 4.237cqw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ochre-deep);
+  line-height: 1;
+}
+.film__t {
+  display: block;
+  margin-top: 3.559cqw;
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: 17.627cqw;
+  line-height: 1.1;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+.film__n {
+  display: block;
+  margin-top: 2.034cqw;
+  font-family: var(--f-mono);
+  font-weight: 300;
+  font-size: 4.237cqw;
+  letter-spacing: 0.16em;
+  color: var(--slate);
+  line-height: 1;
+}
+.film__perf {
+  display: block;
+  height: 0;
+  margin: 6.102cqw 0;
+  border-top: 0.593cqw dashed rgba(90, 58, 28, 0.44);
+}
+.film__rows { display: block; }
+.film__row { display: block; margin-bottom: 4.746cqw; }
+.film__row em {
+  display: block;
+  font-style: normal;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 3.898cqw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--slate);
+  line-height: 1;
+  margin-bottom: 1.441cqw;
+}
+.film__row i {
+  display: block;
+  font-style: normal;
+  font-family: var(--f-note);
+  font-size: 10.508cqw;
+  line-height: 1.1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.film__bars {
+  display: block;
+  height: 18.22cqw;
+  margin-top: 6.61cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    #3A2A1C 0 0.763cqw,
+    transparent 0.763cqw 1.695cqw,
+    #3A2A1C 1.695cqw 2.797cqw,
+    transparent 2.797cqw 3.559cqw,
+    #3A2A1C 3.559cqw 4.068cqw,
+    transparent 4.068cqw 5.593cqw
+  );
+  opacity: 0.86;
+}
+.film__code {
+  display: block;
+  margin-top: 2.881cqw;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 4.237cqw;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--navy);
+  text-align: center;
+  line-height: 1;
+  opacity: 0.82;
+}
+.film__tag {
+  right: -27.966cqw;
+  top: 9.746cqw;
+  transform: rotate(2.6deg);
+}
+
+/* ---------- 07 影像志 ---------- */
+
+.polas { display: block; position: relative; aspect-ratio: 343 / 240; }
+
+.pola {
+  position: absolute;
+  display: block;
+  padding: 2.46cqw 2.46cqw 7.381cqw;
+  background: #FCF6E7;
+  background-image: linear-gradient(168deg, rgba(255, 253, 245, 0.94) 0%, rgba(255, 253, 245, 0) 42%, rgba(70, 44, 20, 0.1) 100%);
+  border-radius: 0.159cqw;
+}
+.pola__img {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #C7B392;
+}
+.pola__img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(128deg, rgba(255, 250, 236, 0.22) 0%, rgba(255, 250, 236, 0) 32%, rgba(40, 24, 10, 0.16) 100%);
+  pointer-events: none;
+}
+.pola__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pola__cap {
+  position: absolute;
+  left: 2.937cqw;
+  bottom: 1.667cqw;
+  font-family: var(--f-hand);
+  font-size: 3.968cqw;
+  letter-spacing: 0.04em;
+  color: var(--slate);
+  line-height: 1;
+}
+.pola--1 {
+  left: 0;
+  top: 2.857cqw;
+  width: 47%;
+  transform: rotate(-4.4deg);
+  z-index: 1;
+}
+.pola--2 {
+  right: 0;
+  top: 0;
+  width: 45%;
+  transform: rotate(3.8deg);
+  z-index: 2;
+}
+.pola--3 {
+  left: 23.5%;
+  top: 10.317cqw;
+  width: 51%;
+  transform: rotate(-1.4deg);
+  z-index: 3;
+}
+.pola__tape--1 {
+  top: 1.508cqw;
+  left: 9%;
+  width: 36.508cqw;
+  transform: rotate(-7deg);
+  z-index: 6;
+}
+.pola__tape--2 {
+  top: 9.722cqw;
+  left: 54%;
+  width: 32.54cqw;
+  transform: rotate(7deg);
+  z-index: 7;
+}
+.pola__tag {
+  left: 3%;
+  bottom: -2.063cqw;
+  transform: rotate(-2.6deg);
+  z-index: 8;
+}
+
+/* ---------- 08 给2027的信 ---------- */
+
+.env { display: block; position: relative; aspect-ratio: 329 / 200; }
+
+.env__shell {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 0.351cqw;
+  background-color: #F7EFDF;
+  background-image:
+    radial-gradient(110% 90% at 16% 0%, rgba(255, 253, 245, 0.86) 0%, rgba(255, 253, 245, 0) 58%),
+    linear-gradient(162deg, #FCF7EA 0%, #F4ECDB 55%, #E9DFC9 100%);
+  overflow: hidden;
+  z-index: 1;
+}
+.env__shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top right, transparent 49.5%, rgba(90, 58, 28, 0.14) 49.85%, rgba(255, 252, 242, 0.65) 50.15%, transparent 50.55%),
+    linear-gradient(to top left, transparent 49.5%, rgba(90, 58, 28, 0.13) 49.85%, rgba(255, 252, 242, 0.6) 50.15%, transparent 50.55%),
+    linear-gradient(180deg, rgba(90, 58, 28, 0.05) 0%, rgba(90, 58, 28, 0) 14%, rgba(90, 58, 28, 0) 84%, rgba(90, 58, 28, 0.09) 100%);
+  pointer-events: none;
+}
+.env__flap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 60%;
+  display: block;
+  background: linear-gradient(177deg, #FDF9EF 0%, #F5EEE0 68%, #E9DFC9 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 0.614cqw 0.702cqw rgba(90, 58, 28, 0.28));
+  z-index: 2;
+}
+.env__stamp {
+  position: absolute;
+  right: 5.921cqw;
+  bottom: 5.482cqw;
+  width: 9.43cqw;
+  height: 11.404cqw;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #6E8A78 0%, #4C6A5A 55%, #374F42 100%);
+  color: var(--paper);
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: 4.035cqw;
+  letter-spacing: 0.02em;
+  transform: rotate(2.5deg);
+  box-shadow: 0 0.351cqw 0.789cqw rgba(40, 26, 12, 0.28);
+  z-index: 3;
+}
+.env__stamp::before {
+  content: "";
+  position: absolute;
+  inset: 0.877cqw;
+  border: 0.219cqw solid rgba(244, 235, 218, 0.55);
+  pointer-events: none;
+}
+.env__post {
+  position: absolute;
+  right: 16.009cqw;
+  bottom: 9.43cqw;
+  width: 13.596cqw;
+  height: 6.579cqw;
+  transform: rotate(-7deg);
+  background: repeating-linear-gradient(0deg, rgba(90, 58, 28, 0.44) 0 0.263cqw, transparent 0.263cqw 1.491cqw);
+  -webkit-mask-image: radial-gradient(140% 100% at 100% 50%, #000 0 42%, transparent 74%);
+  mask-image: radial-gradient(140% 100% at 100% 50%, #000 0 42%, transparent 74%);
+  opacity: 0.75;
+  z-index: 3;
+}
+.env__seal {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 15.351cqw;
+  height: 15.351cqw;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: 3.86cqw;
+  letter-spacing: 0.05em;
+  color: rgba(252, 241, 237, 0.95);
+  text-shadow: 0 0.263cqw 0.307cqw rgba(40, 8, 8, 0.42);
+  background: radial-gradient(circle at 35% 28%, #B65B54 0%, #9D443F 30%, #8E3835 60%, #6E2826 100%);
+  border-radius: 47% 53% 52% 48% / 51% 46% 54% 49%;
+  box-shadow:
+    0 0.395cqw 0.789cqw rgba(var(--shadow-warm), 0.38),
+    0 1.754cqw 3.07cqw rgba(var(--shadow-warm), 0.3),
+    inset 0 0.482cqw 0.702cqw rgba(255, 255, 255, 0.26),
+    inset 0 -0.614cqw 0.877cqw rgba(0, 0, 0, 0.36);
+}
+.env__seal::before {
+  content: "";
+  position: absolute;
+  inset: -1.14cqw;
+  z-index: -1;
+  background: radial-gradient(circle at 42% 36%, #9A433F 0%, #8B3532 58%, #742A27 100%);
+  border-radius: 54% 46% 49% 51% / 47% 55% 45% 53%;
+  box-shadow: 0 0.439cqw 0.965cqw rgba(var(--shadow-warm), 0.32);
+}
+.env__tag {
+  right: 0.439cqw;
+  bottom: -2.193cqw;
+  transform: rotate(1.8deg);
+  z-index: 6;
+}
+
+/* ============================================================
+   11. v5.1 修订：04 音乐厅 —— 三张专辑封面压在黑胶上
+       两张压住唱片上半部、一张压住下半部；封套缩到左侧只留「唱片」
+   ============================================================ */
+.rec { aspect-ratio: 385 / 300; }
+
+/* 黑胶：居中偏右 */
+.rec__vinyl {
+  left: 30%;
+  top: 5.4%;
+  width: 64%;
+  transform: none;
+  z-index: 2;
+}
+
+/* 深咖色封套：缩到左侧，只留 SIDE A / 唱片 / 小字 */
+.rec__sleeve {
+  left: -1%;
+  top: 14%;
+  width: 37%;
+  padding: 3.2cqw 3cqw 2.8cqw;
+  transform: rotate(-3.5deg);
+  z-index: 3;
+  box-shadow:
+    0 0.3cqw 0.6cqw rgba(var(--shadow-warm), 0.42),
+    0 1.4cqw 2.6cqw rgba(var(--shadow-warm), 0.34),
+    0 3cqw 5cqw rgba(var(--shadow-warm), 0.22);
+}
+.rec__k { font-size: 1.25cqw; letter-spacing: 0.16em; }
+.rec__t { margin: 3.4cqw 0 0 0.06em; font-size: 9.4cqw; }
+.rec__sub { margin-top: 1.6cqw; font-size: 1.5cqw; letter-spacing: 0.12em; }
+.rec__rings { right: -15.2cqw; bottom: -16cqw; width: 42cqw; height: 42cqw; }
+.rec__dot { top: 3cqw; right: 3cqw; width: 1.6cqw; height: 1.6cqw; box-shadow: 0 0 0 0.34cqw rgba(156, 59, 50, 0.32); }
+.rec__lines { display: none; }
+
+/* 三张封面：浮在黑胶之上 */
+.rec__covers {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: block;
+  pointer-events: none;
+}
+.rec__cover {
+  position: absolute;
+  display: block;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.45cqw;
+  box-shadow:
+    0 0.3cqw 0.6cqw rgba(var(--shadow-warm), 0.44),
+    0 1.2cqw 2.4cqw rgba(var(--shadow-warm), 0.36),
+    0 2.6cqw 4.4cqw rgba(var(--shadow-warm), 0.22);
+  filter: saturate(0.95) contrast(1.03);
+}
+/* 上：两张压住唱片上半部（左：特写；右：红色卡朋特） */
+.rec__cover--b { width: 35%; left: 24%; top: -5.5%; transform: rotate(-5deg); z-index: 4; }
+.rec__cover--a { width: 34%; left: 57%; top: -1%; transform: rotate(6deg); z-index: 3; }
+/* 下：一张压住唱片下半部（王菲） */
+.rec__cover--c { width: 36%; left: 46%; top: 42.5%; transform: rotate(-3.5deg); z-index: 5; }
+
+.rec__tag { left: 2.2cqw; bottom: 1.4cqw; z-index: 6; }
+
+/* 音乐厅拼贴为透明底，不叠统一纸纹（否则出现一块矩形底） */
+.entry__body.rec::after { display: none; }
+
+/* ============================================================
+   12. v41 开屏真实质感：实拍文具照片 + 手写内容叠在纸面
+   ============================================================ */
+
+/* ---------- 01 年度20问：实拍写字板 ---------- */
+.q20 { aspect-ratio: 403 / 529; }
+.q20__photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0.26cqw 0.42cqw rgba(50, 34, 20, 0.36))
+    drop-shadow(0 1.5cqw 2.6cqw rgba(50, 34, 20, 0.28))
+    drop-shadow(0 3.4cqw 5.6cqw rgba(50, 34, 20, 0.18));
+  transition: filter 0.42s var(--ease-out);
+}
+.entry:hover .q20__photo,
+.entry:focus-visible .q20__photo {
+  filter:
+    drop-shadow(0 0.3cqw 0.5cqw rgba(50, 34, 20, 0.38))
+    drop-shadow(0 1.8cqw 3.2cqw rgba(50, 34, 20, 0.3))
+    drop-shadow(0 4.2cqw 6.6cqw rgba(50, 34, 20, 0.2));
+}
+.q20__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+.q20__fields {
+  position: absolute;
+  left: 16.4%;
+  right: 11.4%;
+  top: 8.2%;
+  bottom: 11.2%;
+  display: block;
+}
+.q20__fields .q20__rows { margin-top: 2.6cqw; }
+.q20__fields .q20__row { height: 4.9cqw; }
+
+/* ---------- 02 年度关键词：实拍长尾夹文件夹 ---------- */
+.kw { aspect-ratio: 386 / 488; }
+.kw__photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0.26cqw 0.42cqw rgba(46, 32, 20, 0.36))
+    drop-shadow(0 1.5cqw 2.6cqw rgba(46, 32, 20, 0.28))
+    drop-shadow(0 3.2cqw 5.2cqw rgba(46, 32, 20, 0.18));
+}
+.kw__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  filter: sepia(0.16) saturate(1.05) brightness(1.03) contrast(1.02);
+}
+.kw__fields {
+  position: absolute;
+  left: 15.5%;
+  right: 8.6%;
+  top: 19.6%;
+  bottom: 8%;
+  display: block;
+}
+.kw__fields .kw__title { font-size: 12.2cqw; margin-bottom: 3.4cqw; }
+.kw__fields .kw__line {
+  height: 11.4cqw;
+  padding: 0 1.5cqw 1.1cqw;
+  border-bottom: 0.32cqw solid rgba(96, 78, 58, 0.48);
+}
+.kw__fields .kw__line i { font-size: 8.6cqw; color: rgba(56, 44, 32, 0.52); }
+.kw__fields .kw__mark {
+  top: 0.5cqw;
+  right: 1.8cqw;
+  width: 5.4cqw;
+  height: 5.4cqw;
+  border-width: 0.6cqw;
+  opacity: 0.78;
+}
+
+/* ============================================================
+   13. v41 真实质感（续）：03–08 纸面换实拍纸纹 + 真实贴纸/实物点缀
+   ============================================================ */
+
+/* 01 版面微调 / 02 去掉原红圈 */
+.q20__fields { top: 12.2%; bottom: 9.6%; }
+.q20__fields .q20__row { height: 4.55cqw; }
+.kw__fields .kw__mark { display: none; }
+
+/* 统一标签纸纹 */
+.entry__tag,
+.entry:hover .entry__tag,
+.entry:focus-visible .entry__tag {
+  background-color: #fffbf0;
+  background-image: url("../img/wall/paper-white.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+
+/* ---------- 03 年度之最 ---------- */
+.best__card {
+  background-color: #fffaf0;
+  background-image: url("../img/wall/paper-white.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+.best__ticket {
+  background-color: #d8a66a;
+  background-image: url("../img/wall/paper-warm.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+.best__tape { display: none; }
+.best__clip {
+  left: 8.6cqw;
+  top: -3.8cqw;
+  width: 10.4cqw;
+  height: 6.6cqw;
+  border: 0;
+  border-radius: 0;
+  background: url("../img/wall/stk-paperclip.webp") center / contain no-repeat;
+  box-shadow: none;
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 0.26cqw 0.36cqw rgba(40, 26, 12, 0.32));
+}
+.best__clip::before { display: none; }
+
+/* ---------- 04 音乐厅：唱片换成真实 CD 抠图，封套用实拍纸纹 ---------- */
+.rec__sleeve {
+  background-color: #3a2618;
+  background-image:
+    radial-gradient(95% 80% at 14% 6%, rgba(214, 166, 108, 0.34) 0%, rgba(214, 166, 108, 0) 56%),
+    url("../img/wall/paper-warm.webp");
+  background-size: auto, 100% 100%;
+  background-blend-mode: normal, soft-light;
+}
+.rec__vinyl {
+  background-color: transparent;
+  background-image: url("../img/wall/stk-cd.webp");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-radius: 0;
+  box-shadow: none;
+  filter:
+    drop-shadow(0 0.2cqw 0.38cqw rgba(var(--shadow-warm), 0.36))
+    drop-shadow(0 1.3cqw 2.2cqw rgba(var(--shadow-warm), 0.28))
+    drop-shadow(0 3cqw 4.6cqw rgba(var(--shadow-warm), 0.18));
+}
+.rec__label { display: none; }
+
+/* ---------- 05 书籍：纸面纸纹 + 真实旧书堆叠在书后 ---------- */
+.book__stack {
+  position: absolute;
+  right: -8.5%;
+  top: -20%;
+  width: 39%;
+  height: auto;
+  z-index: 0;
+  pointer-events: none;
+  transform: rotate(5deg);
+  transform-origin: 60% 80%;
+  filter:
+    drop-shadow(0 0.22cqw 0.36cqw rgba(var(--shadow-warm), 0.36))
+    drop-shadow(0 1.1cqw 2cqw rgba(var(--shadow-warm), 0.26));
+}
+.book__cover {
+  background-color: #5a6d47;
+  background-image: url("../img/wall/paper-warm.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+.book__cover::before {
+  background-color: #fdf8ec;
+  background-image: url("../img/wall/paper-cream.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+.book__pages {
+  background-color: #fffaf0;
+  background-image: url("../img/wall/paper-cream.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+
+/* ---------- 06 电影：票纸用实拍纸纹 ---------- */
+.film__ticket {
+  background-color: #fff7e6;
+  background-image: url("../img/wall/paper-cream.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+
+/* ---------- 07 影像志：相纸用实拍纸纹 + 真实相机贴在相片堆左上 ---------- */
+.polas__camera {
+  position: absolute;
+  left: -5.5%;
+  top: -11%;
+  width: 36%;
+  height: auto;
+  z-index: 6;
+  pointer-events: none;
+  transform: rotate(-7deg);
+  filter:
+    drop-shadow(0 0.26cqw 0.42cqw rgba(var(--shadow-warm), 0.4))
+    drop-shadow(0 1.3cqw 2.2cqw rgba(var(--shadow-warm), 0.28));
+}
+.pola {
+  background-color: #fffaf0;
+  background-image: url("../img/wall/paper-white.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+
+/* ---------- 08 给2027的信：信封用实拍纸纹 + 手写心意纸片别在后面 ---------- */
+.env__heart {
+  position: absolute;
+  right: -4%;
+  top: -24%;
+  width: 34%;
+  height: auto;
+  z-index: 0;
+  pointer-events: none;
+  transform: rotate(7deg);
+  filter:
+    drop-shadow(0 0.22cqw 0.36cqw rgba(var(--shadow-warm), 0.36))
+    drop-shadow(0 1.2cqw 2cqw rgba(var(--shadow-warm), 0.26));
+}
+.env__shell {
+  background-color: #f9f2e2;
+  background-image: url("../img/wall/paper-cream.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+.env__flap {
+  background-color: #fffaf1;
+  background-image: url("../img/wall/paper-white.webp");
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+}
+
+/* v41 微调：02 纸色偏暖、03 回形针略大、05 书堆多露一点 */
+.kw__photo img { filter: sepia(0.22) saturate(1.06) brightness(1.03) contrast(1.02); }
+.best__clip { left: 8cqw; top: -4.4cqw; width: 11.5cqw; height: 7.3cqw; }
+.book__stack { right: -9%; top: -18%; width: 41%; }
+
+/* ============================================================
+   14. v42 拼贴：01 与 02 之间的贴纸组（用户素材 #4 / #5 抠图）
+   ============================================================ */
+.collage {
+  position: absolute;
+  left: 8cqw;
+  top: 84cqw;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.collage img {
+  position: absolute;
+  display: block;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter:
+    drop-shadow(0 0.18cqw 0.32cqw rgba(46, 32, 20, 0.36))
+    drop-shadow(0 0.95cqw 1.7cqw rgba(46, 32, 20, 0.26));
+}
+.collage__cat {
+  left: 1.2cqw;
+  top: 2.2cqw;
+  width: 22.5cqw;
+  transform: rotate(-7deg);
+  z-index: 2;
+}
+.collage__heart {
+  left: 21cqw;
+  top: 13.2cqw;
+  width: 19.5cqw;
+  transform: rotate(6deg);
+  z-index: 3;
+}
+.collage__smiley {
+  left: 8.5cqw;
+  top: 22.6cqw;
+  width: 13.2cqw;
+  transform: rotate(8deg);
+  z-index: 4;
+}
+.collage__star1 {
+  left: 38.6cqw;
+  top: 7.4cqw;
+  width: 5.6cqw;
+  transform: rotate(12deg);
+  z-index: 5;
+}
+.collage__star2 {
+  left: 35.4cqw;
+  top: 3.8cqw;
+  width: 4.1cqw;
+  transform: rotate(-10deg);
+  z-index: 5;
+}
+
+/* 修正：collage 容器宽为 0，贴纸宽度显式给定并解除 max-width:100% 的约束 */
+.collage img { max-width: none; }
+.collage__cat { width: 22.5cqw; }
+.collage__heart { width: 19.5cqw; }
+.collage__smiley { width: 13.2cqw; }
+.collage__star1 { width: 5.6cqw; }
+.collage__star2 { width: 4.1cqw; }
+
+/* ============================================================
+   15. v45 纸质拼贴风：
+       01/02 实拍抠图烤手剪奶油纸边；03–08 纸片换成手剪纸片底图（带奶油纸边）
+       照片统一压成哑光印刷质感；抬头新增贴纸拼贴
+   ============================================================ */
+
+/* ---------- 01 / 02：带纸边的实拍贴纸（图片已含纸边，重新对齐书写区域） ---------- */
+.q20 { aspect-ratio: 433 / 559; }
+.q20__fields { left: 18.04%; right: 13.38%; top: 13.68%; bottom: 11.23%; }
+.q20__kicker { font-size: 3.3cqw; letter-spacing: 0.02em; }
+.kw { aspect-ratio: 418 / 520; }
+.kw__fields { left: 17.42%; right: 11.05%; top: 20.89%; bottom: 10%; }
+.kw__photo img { filter: sepia(0.08) saturate(1.02) contrast(1.01) brightness(1.01); }
+
+/* ---------- 通用：纸片阴影改走 filter（跟随手剪轮廓），不再用矩形 box-shadow ---------- */
+.best__card.sh,
+.best__ticket.sh,
+.rec__sleeve,
+.rec__sleeve.sh,
+.book__cover,
+.book__cover.sh,
+.env__shell,
+.env__shell.sh {
+  box-shadow: none;
+}
+.best__card,
+.best__ticket,
+.rec__sleeve,
+.book__cover,
+.env__shell {
+  filter:
+    drop-shadow(0 0.45cqw 0.8cqw rgba(var(--shadow-warm), 0.42))
+    drop-shadow(0 2.3cqw 4.4cqw rgba(var(--shadow-warm), 0.32));
+}
+.entry:hover .best__card,
+.entry:focus-visible .best__card,
+.entry:hover .best__ticket,
+.entry:focus-visible .best__ticket,
+.entry:hover .rec__sleeve,
+.entry:focus-visible .rec__sleeve,
+.entry:hover .book__cover,
+.entry:focus-visible .book__cover,
+.entry:hover .env__shell,
+.entry:focus-visible .env__shell {
+  filter:
+    drop-shadow(0 0.55cqw 0.95cqw rgba(var(--shadow-warm), 0.46))
+    drop-shadow(0 2.9cqw 5.2cqw rgba(var(--shadow-warm), 0.34));
+}
+
+/* 手剪纸片底图：纸片本体 = 元素盒子，纸边用负 inset 外扩 */
+.best__card::after,
+.best__ticket::after,
+.rec__sleeve::after,
+.book__cover::after,
+.film__ticket::after,
+.env__shell::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--rim));
+  z-index: -1;
+  pointer-events: none;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* ---------- 03 年度之最 ---------- */
+.best__card {
+  --rim: 1.86cqw;
+  background: none;
+  border-radius: 0;
+}
+.best__card::after { background-image: url("../img/wall/paper-cut-note.webp"); }
+.best__ticket {
+  --rim: 1.323cqw;
+  background: none;
+  border-radius: 0;
+}
+.best__ticket::after { background-image: url("../img/wall/paper-cut-kraft.webp"); }
+.best__ticket::before { border-top-color: rgba(42, 26, 12, 0.42); }
+
+/* ---------- 04 音乐厅 ---------- */
+.rec__sleeve {
+  --rim: 1.205cqw;
+  background: none;
+  overflow: visible;
+  border-radius: 0;
+}
+.rec__sleeve::after {
+  background-image: url("../img/wall/paper-cut-sleeve.webp");
+  box-shadow: none;
+}
+.rec__rings { display: none; }
+.rec__cover {
+  border-radius: 0.3cqw;
+  box-shadow:
+    0 0 0 0.5cqw #f6eedf,
+    0 0.4cqw 0.8cqw rgba(var(--shadow-warm), 0.42),
+    0 1.6cqw 2.8cqw rgba(var(--shadow-warm), 0.34);
+  filter: saturate(0.84) sepia(0.12) contrast(1.04) brightness(1.02);
+}
+
+/* ---------- 05 书籍 ---------- */
+.book__cover {
+  --rim: 2.584cqw;
+  background: none;
+  border-radius: 0;
+}
+.book__cover::after { background-image: url("../img/wall/paper-cut-book.webp"); }
+.book__cover::before { display: none; }
+.book__pages { background: none; }
+.book__pages::after { display: none; }
+.book__page--r { background: none; }
+.book__curl { display: none; }
+.book__ribbon { z-index: 4; }
+.book__page { padding-bottom: 2.9cqw; }
+.book__ex { font-size: 7cqw; line-height: 1.16; }
+.book__ln { height: 4.9cqw; }
+.book__note { margin-top: 1.4cqw; }
+
+/* ---------- 06 电影 ---------- */
+.film__ticket {
+  --rim: 2.53cqw;
+  background: none;
+  clip-path: none;
+}
+.film__ticket::before { display: none; }
+.film__ticket::after { background-image: url("../img/wall/paper-cut-film.webp"); }
+
+/* ---------- 07 影像志：照片压成哑光印刷 ---------- */
+.pola__img img { filter: sepia(0.2) saturate(0.8) contrast(1.05) brightness(1.02); }
+.pola__img::after {
+  background: url("../img/wall/paper-warm.webp") center / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+}
+
+/* ---------- 08 给2027的信 ---------- */
+.env__shell {
+  --rim: 2.584cqw;
+  background: none;
+  overflow: visible;
+  border-radius: 0;
+}
+.env__shell::before { display: none; }
+.env__shell::after { background-image: url("../img/wall/paper-cut-envelope.webp"); }
+.env__flap { display: none; }
+
+/* ---------- 抬头拼贴：标题周围的贴纸 ---------- */
+.collage--head {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  z-index: 3;
+}
+.collage--head img {
+  filter:
+    drop-shadow(0 0.16cqw 0.3cqw rgba(46, 32, 20, 0.36))
+    drop-shadow(0 0.8cqw 1.5cqw rgba(46, 32, 20, 0.24));
+}
+.collage--head .collage__radio { left: 71.4cqw; top: 22.2cqw; width: 20.4cqw; transform: rotate(4deg); z-index: 2; }
+.collage--head .collage__butterfly { left: 9.8cqw; top: 35.9cqw; width: 12.4cqw; transform: rotate(-8deg); z-index: 3; }
+.collage--head .collage__heart { left: 27cqw; top: 36.8cqw; width: 10.2cqw; transform: rotate(8deg); z-index: 3; }
+.collage--head .collage__star { left: 60.4cqw; top: 14.6cqw; width: 6cqw; transform: rotate(14deg); z-index: 3; }
+
+@media (min-width: 761px) {
+  .collage--head .collage__radio { left: 53.2cqw; top: 9.6cqw; width: 14.6cqw; transform: rotate(4deg); }
+  .collage--head .collage__butterfly { left: 10.4cqw; top: 27cqw; width: 13.4cqw; transform: rotate(-8deg); }
+  .collage--head .collage__heart { left: 26.8cqw; top: 27.8cqw; width: 11cqw; transform: rotate(8deg); }
+  .collage--head .collage__star { left: 46.4cqw; top: 27.4cqw; width: 6.4cqw; transform: rotate(14deg); }
+}
+
+/* ============================================================
+   16. v50 图标颗粒纸纹 + 08 信图标换用最后一板块星纹信封素材
+   ============================================================ */
+/* 八件物件统一三层纸纹：细颗粒 + 纸纤维 + 旧纸起伏 */
+.entry__body::after {
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    url("../img/zine/paper-tooth.webp"),
+    url("../img/paper-bg.webp");
+  background-size: 160px 160px, 380px 380px, 260px 260px;
+  background-position: 0 0, 24px 12px, 0 0;
+  background-repeat: repeat, repeat, repeat;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+}
+.entry__tag > * { position: relative; z-index: 1; }
+.entry__tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("../img/zine/grain-fine.png") 0 0 / 120px 120px repeat;
+  opacity: 0.26;
+  mix-blend-mode: multiply;
+}
+
+/* 08：改用最后一板块的星纹手撕纸信封（竖版，680×829） */
+.env { aspect-ratio: 680 / 829; }
+.env__shell,
+.env__flap,
+.env__stamp,
+.env__post,
+.env__seal { display: none; }
+.env__art {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: brightness(1.07) contrast(1.03)
+    drop-shadow(0 0.45cqw 0.8cqw rgba(var(--shadow-warm), 0.42))
+    drop-shadow(0 2.3cqw 4.4cqw rgba(var(--shadow-warm), 0.32));
+  transition: filter 0.42s var(--ease-out);
+}
+.entry--letter .entry__body::after { opacity: 0.22; }
+.entry:hover .env__art,
+.entry:focus-visible .env__art {
+  filter:
+    drop-shadow(0 0.55cqw 0.95cqw rgba(var(--shadow-warm), 0.46))
+    drop-shadow(0 2.9cqw 5.2cqw rgba(var(--shadow-warm), 0.34));
+}
+.env__heart { width: 26%; right: -6%; top: -12%; }
+
+@media (max-width: 760px) {
+  .entry--letter { --w: 54cqw !important; --mr: 0cqw !important; --mt: -18cqw !important; --rot: -1.6deg !important; }
+}
+
+/* ============================================================
+   17. v51 首页图标尽量去掉灰影：只留极浅暖色接触影，保留手贴层次
+   ============================================================ */
+.entry .sh,
+.entry__tag,
+.entry:hover .entry__tag,
+.entry:focus-visible .entry__tag,
+.entry .tape {
+  box-shadow: 0 1px 2px rgba(var(--shadow-warm), 0.08) !important;
+}
+.entry :is(.q20__photo, .kw__photo, .best__card, .best__ticket,
+           .rec__sleeve, .rec__vinyl, .book__stack, .book__cover,
+           .film__ticket, .pola__img),
+.entry:hover :is(.q20__photo, .kw__photo, .best__card, .best__ticket,
+                 .rec__sleeve, .rec__vinyl, .book__stack, .book__cover,
+                 .film__ticket, .pola__img),
+.entry:focus-visible :is(.q20__photo, .kw__photo, .best__card, .best__ticket,
+                         .rec__sleeve, .rec__vinyl, .book__stack, .book__cover,
+                         .film__ticket, .pola__img),
+.collage--head img {
+  filter: drop-shadow(0 0.06cqw 0.14cqw rgba(var(--shadow-warm), 0.10)) !important;
+}
+.entry .env__art,
+.entry:hover .env__art,
+.entry:focus-visible .env__art {
+  filter: brightness(1.07) contrast(1.03) !important;
+}
+
+/* ============================================================
+   18. v52 去掉首页图标的矩形灰影：纸纹只落在真实纸面 / 抠图轮廓内
+   ============================================================ */
+/* 通用矩形纸纹层先在透明留白处关闭 */
+.entry__body::after { display: none; }
+
+/* 01 / 02 / 08：按主体抠图的 alpha 轮廓裁切纸纹，不再溢出成矩形灰块 */
+.entry--q20 .entry__body::after,
+.entry--keywords .entry__body::after,
+.entry--letter .entry__body::after {
+  display: block;
+  -webkit-mask-position: center;
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.entry--q20 .entry__body::after {
+  -webkit-mask-image: url("../img/wall/stk-clipboard.webp");
+  mask-image: url("../img/wall/stk-clipboard.webp");
+  opacity: 0.24;
+}
+.entry--keywords .entry__body::after {
+  -webkit-mask-image: url("../img/wall/stk-clipnote.webp");
+  mask-image: url("../img/wall/stk-clipnote.webp");
+  opacity: 0.24;
+}
+.entry--letter .entry__body::after {
+  -webkit-mask-image: url("../img/letter/z-cover-env.webp");
+  mask-image: url("../img/letter/z-cover-env.webp");
+  opacity: 0.18;
+}
+
+/* 03–06：纸纹只叠在手剪纸片自身（半透明细颗粒，不填满撕边外透明区） */
+.best__card::after,
+.best__ticket::after,
+.rec__sleeve::after,
+.book__cover::after,
+.film__ticket::after {
+  background-position: 0 0, center;
+  background-size: 150px 150px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+.best__card::after { background-image: url("../img/zine/grain-fine.png"), url("../img/wall/paper-cut-note.webp"); }
+.best__ticket::after { background-image: url("../img/zine/grain-fine.png"), url("../img/wall/paper-cut-kraft.webp"); }
+.rec__sleeve::after { background-image: url("../img/zine/grain-fine.png"), url("../img/wall/paper-cut-sleeve.webp"); }
+.book__cover::after { background-image: url("../img/zine/grain-fine.png"), url("../img/wall/paper-cut-book.webp"); }
+.film__ticket::after { background-image: url("../img/zine/grain-fine.png"), url("../img/wall/paper-cut-film.webp"); }
+
+/* 07：拍立得白框本身就是实心矩形，纸纹只落在相纸内 */
+.pola::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 140px 140px repeat,
+    url("../img/zine/paper-tooth.webp") 10px 8px / 360px 360px repeat;
+  opacity: 0.20;
+  mix-blend-mode: multiply;
+}

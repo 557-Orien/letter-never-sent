@@ -1,0 +1,2235 @@
+/* ============================================================
+   books.css — 05｜书籍 · 书墙 / 阅读手账
+   A 面（桌面）：浅木书架上的 11 本实体书（封面朝外、书脊压暗、窗光与微尘）
+   手机端：底部一张木桌 + 一堆书（点书堆抽出一本翻开）
+   阅读层：书本内页竖屏单页，每页两则问答，点右侧翻页，末页再点合上
+   ============================================================ */
+
+/* ---------------- 展厅外层 ---------------- */
+.hall.is-books {
+  background: #efe7d8;
+  color: #2b1f15;
+  overflow: hidden;
+}
+
+.bookshall {
+  --bk-ink: #2b1f15;
+  --bk-soft: #7a6651;
+  --bk-line: rgba(43, 31, 21, 0.2);
+  --bk-wax: #8f3b31;
+  --bk-blue: #2a6789;
+  --bk-green: #476a4d;
+  --bz-pad: clamp(20px, 5vw, 78px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--bk-ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bookshall [hidden] { display: none !important; }
+.bookshall button { -webkit-tap-highlight-color: transparent; }
+
+.books__scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 96, 68, 0.55) transparent;
+}
+.books__scroll::-webkit-scrollbar { width: 9px; }
+.books__scroll::-webkit-scrollbar-thumb {
+  background: rgba(114, 90, 62, 0.5);
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ============================================================
+   顶栏：返回 / 下一板块（纸签，与全站一致）
+   ============================================================ */
+.books__back {
+  position: fixed;
+  top: clamp(12px, 2.2vh, 22px);
+  left: clamp(10px, 2vw, 22px);
+  z-index: 40;
+  padding: 9px 16px 8px;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.2vw, 17px);
+  letter-spacing: 0.08em;
+  color: #4f3c2b;
+  background: #f6edd9;
+  border: 1px solid rgba(130, 102, 70, 0.4);
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(40, 26, 10, 0.22), 0 8px 14px -10px rgba(40, 26, 10, 0.42);
+  transform: rotate(-1.2deg);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.5s, transform 0.35s var(--ease-out), background 0.3s ease;
+}
+.bookshall.is-in .books__back { opacity: 1; }
+.books__back:hover,
+.books__back:focus-visible {
+  background: #fffaf0;
+  transform: rotate(0deg) translateY(-1px);
+}
+
+.books__next {
+  position: fixed;
+  right: clamp(12px, 2.2vw, 26px);
+  bottom: clamp(12px, 2.2vh, 22px);
+  z-index: 41;
+  padding: 10px 20px 9px;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.12vw, 17px);
+  letter-spacing: 0.1em;
+  color: #4f3c2b;
+  background: #f6edd9;
+  border: 1px solid rgba(130, 102, 70, 0.4);
+  border-radius: 2px;
+  box-shadow: 0 3px 6px rgba(40, 24, 10, 0.18), 0 10px 16px -10px rgba(40, 24, 10, 0.42);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.6s ease 0.15s, transform 0.7s var(--ease-out) 0.15s, background 0.25s ease;
+}
+.bookshall.is-end .books__next { opacity: 1; transform: none; pointer-events: auto; }
+.books__next:hover,
+.books__next:focus-visible { background: #fffaf0; }
+
+/* ============================================================
+   A 面 · 书墙
+   ============================================================ */
+.bw {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: #efe7d8;
+  color: #2b1f15;
+}
+.bw [hidden] { display: none !important; }
+
+/* 墙面：奶油色灰泥 + 左上窗光 + 右下环境暗部 */
+.bw__bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(86% 76% at 14% 2%, #fdf8ec 0%, rgba(253, 248, 236, 0) 56%),
+    radial-gradient(120% 100% at 90% 100%, rgba(196, 176, 144, 0.55) 0%, rgba(196, 176, 144, 0) 60%),
+    linear-gradient(180deg, #f2ebde 0%, #ebe1d0 52%, #e2d6c2 100%);
+}
+/* 很淡的纸纤维 / 灰泥颗粒 */
+.bw__bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../img/paper-bg.webp?v=23") 0 0 / 760px 760px repeat;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+/* 从左上窗子斜切进来的日光 */
+.bw__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(102deg, rgba(255, 249, 232, 0.72) 0%, rgba(255, 246, 224, 0.34) 28%, rgba(255, 246, 224, 0) 54%),
+    linear-gradient(102deg, rgba(88, 62, 34, 0.1) 8%, rgba(88, 62, 34, 0) 10%, rgba(88, 62, 34, 0) 26%, rgba(88, 62, 34, 0.06) 27.4%, rgba(88, 62, 34, 0) 29%);
+  clip-path: polygon(0 0, 52% 0, 92% 100%, 22% 100%);
+  opacity: 0.9;
+}
+
+.bw__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sw, 1440px);
+  height: var(--sh, 880px);
+  z-index: 3;
+  /* 书墙整面居中缩放；每本书单独可点（见 reader.css） */
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(var(--bs, 1));
+  transform-origin: 50% 50%;
+}
+
+/* 墙上的小招牌（像直接写在墙上的字） */
+.bw__sign {
+  position: absolute;
+  left: 70px;
+  right: 70px;
+  top: 8px;
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  color: #5a4634;
+}
+.bw__sign-c { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.bw__sign-c b {
+  font-family: var(--f-serif);
+  font-weight: 800;
+  font-size: 38px;
+  letter-spacing: 0.36em;
+  padding-left: 0.36em;
+  color: #3c2c1d;
+  text-shadow: 0 1px 0 rgba(255, 250, 238, 0.9), 0 2px 7px rgba(88, 64, 38, 0.24);
+}
+.bw__sign-c i {
+  margin-top: 9px;
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: rgba(90, 70, 50, 0.68);
+}
+.bw__sign-l,
+.bw__sign-r {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  color: rgba(90, 70, 50, 0.55);
+}
+.bw__sign-l { align-items: flex-end; text-align: right; }
+.bw__sign-r { align-items: flex-start; text-align: left; }
+.bw__sign-l i,
+.bw__sign-r i { font-style: normal; }
+.bw__sign-l i:first-child,
+.bw__sign-r i:first-child { color: rgba(74, 54, 34, 0.82); }
+
+/* 陈列层：每层一块浅橡木搁板，封面朝外立在板上 */
+.bw__rows { position: absolute; inset: 0; z-index: 2; }
+
+/* ============================================================
+   拼贴层：从「书堆拼贴素材」拆出的自然元素（年轮 / 叶片 / 山 / 船…），
+   像手作剪贴本一样散在书堆与书墙四周；色调压淡一档（降饱和 + 微暖）
+   以融入奶油墙面与橡木书桌，不抢书。
+   ============================================================ */
+.bw__collage { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.bw__col { position: absolute; inset: 0; display: none; }
+.bwco {
+  position: absolute;
+  display: block;
+  margin: 0;
+  transform: rotate(var(--r, 0deg));
+  filter: saturate(0.86) sepia(0.08) brightness(0.98)
+          drop-shadow(0 8px 10px rgba(34, 22, 12, 0.26))
+          drop-shadow(0 1px 1px rgba(34, 22, 12, 0.22));
+}
+.bwco img { display: block; width: 100%; height: auto; }
+
+/* 桌面端（书墙）：左上年轮、右上山脉、右下植物标本卡、左下书堆旁落叶与纸船 */
+.bw__col--d { display: block; }
+.bwd-slice     { left: 92px;   top: 112px;   width: 152px; --r: -6deg; }
+.bwd-mountain  { right: 58px;  top: 112px;   width: 196px; --r: 3deg; }
+.bwd-botanical { right: 66px;  bottom: 34px; width: 136px; --r: -4deg; }
+.bwd-leaf      { left: 150px;  bottom: 78px; width: 98px;  --r: -9deg; }
+.bwd-boats     { left: 446px;  bottom: 30px; width: 126px; --r: -2deg; }
+
+/* 手机端（书桌 + 书堆）：围绕书堆自由拼贴 */
+.bwm-mound    { left: -42px;  top: 146px;  width: 152px; --r: -8deg; }
+.bwm-mountain { right: -58px; top: 128px;  width: 196px; --r: 4deg; }
+.bwm-leaf     { right: -30px; top: 268px;  width: 104px; --r: 9deg; }
+.bwm-tree     { left: -30px;  top: 390px;  width: 112px; --r: -4deg; }
+.bwm-slice    { left: 0px;    bottom: 30px; width: 116px; --r: -9deg; }
+.bwm-boats    { left: 132px;  bottom: 48px; width: 152px; --r: -2deg; }
+.bw__row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 260px;
+}
+.bw__items {
+  position: absolute;
+  left: var(--pad, 60px);
+  right: var(--pad, 60px);
+  bottom: var(--plankH, 20px);
+  height: calc(100% - var(--plankH, 20px));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.bw__plank {
+  position: absolute;
+  left: 54px;
+  right: 54px;
+  bottom: 0;
+  height: var(--plankH, 20px);
+  display: block;
+  border-radius: 2px 2px 1px 1px;
+  background:
+    linear-gradient(180deg, rgba(255, 247, 228, 0.55) 0%, rgba(255, 247, 228, 0.08) 22%, rgba(70, 48, 24, 0.06) 62%, rgba(56, 38, 18, 0.34) 100%),
+    url("../img/wood-oak-h.webp?v=23") center / 560px auto repeat;
+  box-shadow:
+    0 1px 0 rgba(255, 248, 232, 0.7),
+    0 2px 0 rgba(96, 70, 42, 0.35),
+    0 4px 7px rgba(60, 40, 20, 0.22),
+    0 18px 22px -12px rgba(60, 40, 20, 0.42);
+}
+/* 搁板下的两个木托架 */
+.bw__row::before,
+.bw__row::after {
+  content: "";
+  position: absolute;
+  bottom: -15px;
+  width: 13px;
+  height: 16px;
+  background: linear-gradient(180deg, #c4a57c 0%, #9b7a52 60%, #7c5e3c 100%);
+  box-shadow: 1px 2px 3px rgba(60, 40, 20, 0.28);
+  z-index: 0;
+}
+.bw__row::before { left: 128px; clip-path: polygon(0 0, 100% 0, 100% 100%, 36% 100%); }
+.bw__row::after { right: 128px; clip-path: polygon(0 0, 100% 0, 64% 100%, 0 100%); }
+
+/* ---------------- 单本书 ---------------- */
+.bw__bk {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--w, 160px);
+  margin: 0 0 0 var(--g, 0px);
+  aspect-ratio: var(--ar, 900 / 1250);
+  z-index: var(--z, 1);
+  perspective: 1000px;
+  pointer-events: auto;
+}
+.bw__bk-in {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: translateY(0) rotate(var(--r, 0deg)) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 1.2deg));
+  transform-origin: 50% 92%;
+  transition: transform 0.55s var(--ease-out);
+}
+/* 墙上的柔和投影 */
+.bw__bk-shadow {
+  position: absolute;
+  left: 6%;
+  right: -8%;
+  top: 8%;
+  bottom: -4%;
+  z-index: -1;
+  border-radius: 6px;
+  background: rgba(66, 46, 26, 0.4);
+  filter: blur(10px);
+  transform: translate(9px, 10px) rotate(1deg);
+}
+.bw__bk-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1px 3px 3px 1px;
+  background: #d9cdb9;
+  box-shadow:
+    0 1px 0 rgba(255, 250, 240, 0.4),
+    0 0 0 1px rgba(50, 34, 16, 0.2),
+    0 3px 4px rgba(48, 32, 16, 0.32),
+    0 12px 16px -8px rgba(48, 32, 16, 0.42),
+    0 26px 30px -18px rgba(48, 32, 16, 0.42);
+}
+.bw__bk-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.97) contrast(1.02) brightness(0.985);
+  pointer-events: none;
+}
+/* 书脊：靠左压暗，往封面过渡处有一道细细的高光 */
+.bw__bk-spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 11%;
+  background: linear-gradient(90deg, rgba(18, 11, 6, 0.5) 0%, rgba(18, 11, 6, 0.26) 34%, rgba(18, 11, 6, 0.08) 58%, rgba(255, 250, 240, 0.26) 64%, rgba(255, 250, 240, 0.06) 78%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+/* 四周包边：上缘受光、下缘压暗 */
+.bw__bk-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 250, 240, 0.34),
+    inset -1px -1px 0 rgba(30, 20, 10, 0.34),
+    inset 0 0 18px rgba(30, 20, 10, 0.08);
+  pointer-events: none;
+}
+/* 封面薄膜的斜向反光 */
+.bw__bk-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, rgba(255, 252, 242, 0.26) 0%, rgba(255, 252, 242, 0.07) 13%, rgba(255, 252, 242, 0) 29%, rgba(255, 252, 242, 0) 68%, rgba(255, 252, 242, 0.05) 84%, rgba(255, 252, 242, 0.16) 100%);
+  mix-blend-mode: screen;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+/* 书签带：从《鳄鱼手记》顶上露出一小截 */
+.bw__ribbon {
+  position: absolute;
+  top: -18px;
+  right: 12%;
+  width: 7px;
+  height: 30px;
+  background: linear-gradient(180deg, #b24b36 0%, #8c3323 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  transform: rotate(4deg);
+  box-shadow: 1px 1px 2px rgba(40, 20, 10, 0.28);
+  z-index: 2;
+}
+
+/* 搁板上的小道具：黄铜书挡、横叠的三本书 */
+.bw__prop { flex: 0 0 auto; pointer-events: none; }
+.bw__bookend {
+  width: 21px;
+  height: 96px;
+  margin-left: 14px;
+  background: linear-gradient(100deg, #57401d 0%, #c29d58 28%, #f0d391 45%, #9c773b 64%, #533c1a 100%);
+  clip-path: polygon(0 100%, 0 0, 30% 0, 30% 78%, 100% 78%, 100% 100%);
+  filter: drop-shadow(2px 4px 4px rgba(50, 32, 12, 0.36));
+}
+.bw__stack {
+  position: relative;
+  width: 122px;
+  height: 74px;
+  margin-right: 28px;
+}
+.bw__stack i {
+  position: absolute;
+  display: block;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 240, 0.3),
+    inset 0 -1px 0 rgba(30, 20, 10, 0.28),
+    0 2px 3px rgba(44, 30, 14, 0.3),
+    0 8px 12px -6px rgba(44, 30, 14, 0.42);
+}
+.bw__stack i::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 1px;
+  background: rgba(255, 244, 222, 0.35);
+  box-shadow: 0 3px 0 rgba(255, 244, 222, 0.22);
+}
+.bw__stack i:nth-child(1) { left: 0; bottom: 0; width: 122px; height: 19px; background: linear-gradient(90deg, #7a6c5b 0%, #9a8c7a 30%, #7f7262 100%); }
+.bw__stack i:nth-child(2) { left: 12px; bottom: 19px; width: 104px; height: 17px; background: linear-gradient(90deg, #3d5748 0%, #52735f 32%, #415a4b 100%); }
+.bw__stack i:nth-child(3) { left: 4px; bottom: 36px; width: 112px; height: 17px; background: linear-gradient(90deg, #9b7238 0%, #c0914d 34%, #a27840 100%); }
+
+/* 窗光里的细小尘埃 */
+.bw__motes {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bw__motes i {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: var(--ms);
+  height: var(--ms);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 248, 226, 0.95) 0%, rgba(255, 244, 214, 0.55) 40%, rgba(255, 244, 214, 0) 72%);
+  opacity: var(--mo);
+  animation: bwMote var(--mt) ease-in-out var(--md) infinite alternate;
+}
+@keyframes bwMote {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--dx), var(--dy)); }
+}
+
+/* 四周压暗与底部过渡 */
+.bw__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 100% at 46% 46%, rgba(58, 40, 20, 0) 54%, rgba(58, 40, 20, 0.12) 82%, rgba(46, 30, 14, 0.28) 100%),
+    linear-gradient(180deg, rgba(58, 40, 20, 0.06) 0%, rgba(58, 40, 20, 0) 12%, rgba(58, 40, 20, 0) 86%, rgba(46, 30, 14, 0.2) 100%);
+}
+
+.bw__cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(10px, 1.8vh, 18px);
+  z-index: 6;
+  margin: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.2vw, 18px);
+  letter-spacing: 0.18em;
+  color: rgba(74, 54, 34, 0.82);
+  text-shadow: 0 1px 3px rgba(255, 250, 238, 0.75);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.bw__cue i {
+  display: block;
+  width: 1px;
+  height: 16px;
+  background: linear-gradient(180deg, rgba(74, 54, 34, 0.75), rgba(74, 54, 34, 0));
+  animation: bwCue 2.6s ease-in-out infinite;
+}
+@keyframes bwCue {
+  0%, 100% { transform: translateY(0); opacity: 0.35; }
+  50% { transform: translateY(7px); opacity: 1; }
+}
+
+/* ============================================================
+   窄屏（手机竖屏 / 平板竖屏 ≤900px）· 书桌 + 书堆
+   
+   A 面是一片书店式的暖光木桌：桌面在画面最底部，一堆书随意摞在桌面
+   靠墙的一侧，左边一盏小台灯、右边一只茶杯；点书堆抽出最上面那本。
+   · 每本 .pbook 是一个小立体模型：书脊正对镜头印书名，顶面露出封面，
+     侧面露出书页切口；--k > 0 书身向右后斜退（露右侧书页），--k < 0 向左后斜退
+   · 每本自带一套光影变量：--tb 封面明度 / --gl 封面受光 / --gs 封面暗部 /
+     --hl 书脊高光 / --shl,--shr 书脊左右暗部 / --sx,--sy,--sha 压在下层书上的影子
+   ============================================================ */
+.bw__pile { position: absolute; inset: 0; display: none; }
+.bw__poster { display: none; }
+.bw__desk,
+.bw__cup { display: none; }
+
+/* 提示只留一行：桌面端说「轻点任意一本」，手机端说「轻点书堆」 */
+.bw__cue-m { display: none; }
+.bw__cue {
+  gap: 8px;
+  color: rgba(74, 54, 34, 0.84);
+  transition: opacity 0.4s ease;
+}
+.bw__cue i {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: 1.4px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  animation: bwTap 2.4s ease-out infinite;
+}
+@keyframes bwTap {
+  0% { transform: scale(0.4); opacity: 0.85; }
+  68% { transform: scale(1.3); opacity: 0; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+.bookshall.is-reading .bw__cue { opacity: 0; }
+
+/* 书堆：落在桌面上（stage 390×800 的底部偏上处），点它抽出一本 */
+.pile {
+  position: absolute;
+  left: 53%;
+  bottom: 182px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  filter: drop-shadow(12px 12px 10px rgba(34, 18, 6, 0.34));
+}
+/* 整堆书统一受一层斜光（台灯在左，所以左上最亮、右下最暗） */
+.pile::after {
+  content: "";
+  position: absolute;
+  left: -150px;
+  right: -120px;
+  top: -130px;
+  bottom: -46px;
+  background:
+    radial-gradient(54% 56% at 28% 24%, rgba(255, 238, 204, 0.24) 0%, rgba(255, 238, 204, 0.08) 46%, rgba(255, 238, 204, 0) 72%),
+    radial-gradient(58% 60% at 74% 68%, rgba(20, 10, 4, 0.32) 0%, rgba(20, 10, 4, 0) 72%);
+  pointer-events: none;
+}
+/* 整堆书压在桌面上的接触阴影 */
+.pile::before {
+  content: "";
+  position: absolute;
+  left: -136px;
+  right: -136px;
+  bottom: -38px;
+  height: 92px;
+  border-radius: 50%;
+  background:
+    radial-gradient(44% 46% at 46% 50%, rgba(18, 9, 3, 0.72) 0%, rgba(18, 9, 3, 0.4) 44%, rgba(18, 9, 3, 0) 74%),
+    radial-gradient(74% 44% at 58% 64%, rgba(18, 9, 3, 0.3) 0%, rgba(18, 9, 3, 0) 72%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.pbook {
+  position: absolute;
+  left: calc(var(--dx, 0px) - var(--W, 210px) / 2);
+  bottom: var(--y, 0px);
+  width: var(--W, 210px);
+  height: calc(var(--T, 30px) + var(--ky, 0.56) * var(--D, 150px));
+  transform: rotate(var(--rot, 0deg));
+  transform-origin: 50% 100%;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.3s var(--ease-out, cubic-bezier(.2,.7,.2,1));
+}
+.pile .pbook:last-child:active { transform: rotate(var(--rot, 0deg)) translateY(-8px) scale(1.02); }
+
+/* 顶面封面：向后斜退的平行四边形（--k 正：往右退；负：往左退） */
+.pbook__top {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--D, 150px);
+  overflow: hidden;
+  border-radius: 1px 3px 0 0;
+  background: #d9cdb9;
+  transform-origin: 0 0;
+  /* 变换矩阵由 JS 写好（这台机器的 Chromium 不接受 matrix() 里的 calc） */
+  transform: var(--mt, matrix(1, 0, -0.2, 0.56, 30, 0));
+}
+.pbook__top img {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(var(--ts, 0.98)) contrast(1.02) brightness(var(--tb, 1));
+}
+/* 封面靠书脊处（近端）折下去的暗部 */
+.pbook__top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(20, 12, 6, 0) 74%, rgba(20, 12, 6, var(--cre, 0.36)) 100%);
+  pointer-events: none;
+}
+/* 斜射的受光与背光（--ga 光的角度） */
+.pbook__top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(var(--ga, 118deg), rgba(255, 246, 222, var(--gl, 0.4)) 0%, rgba(255, 246, 222, 0) 36%, rgba(22, 12, 6, 0) 62%, rgba(22, 12, 6, var(--gs, 0.26)) 100%);
+  box-shadow: inset 0 0 22px rgba(40, 26, 12, 0.16);
+  pointer-events: none;
+}
+
+/* 书页切口：--k > 0 露在右侧，--k < 0 露在左侧 */
+.pbook__side {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--D, 150px);
+  height: var(--T, 30px);
+  transform-origin: 0 0;
+  transform: var(--ms, matrix(-0.2, 0.56, 0, 1, 60, 0));
+  border-radius: 1px;
+  background:
+    linear-gradient(90deg, rgba(28, 16, 6, 0.42) 0%, rgba(28, 16, 6, 0.1) 24%, rgba(28, 16, 6, 0) 58%),
+    repeating-linear-gradient(180deg, rgba(110, 86, 56, 0.44) 0 1px, rgba(255, 252, 244, 0) 1px 3px),
+    linear-gradient(180deg, #f4ecda 0%, #e5d9c2 55%, #c4b598 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 240, 0.55),
+    inset 0 -1px 0 rgba(60, 40, 20, 0.4);
+  filter: brightness(var(--sb2, 0.95));
+}
+
+/* 书脊：正对镜头，书名、作者都印在这里 */
+.pbook__spine {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--T, 30px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px 0 13px;
+  overflow: hidden;
+  color: var(--ink, #f6efe2);
+  border-radius: 2px 2px 1px 1px;
+  background:
+    linear-gradient(0deg, rgba(12, 7, 3, var(--sd, 0)) 0%, rgba(12, 7, 3, var(--sd, 0)) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 14%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, 0.1) 76%, rgba(0, 0, 0, 0.36) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
+    linear-gradient(180deg, var(--c1, #6b5a44) 0%, var(--c2, var(--c1, #55462f)) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.24),
+    inset 0 -1px 0 rgba(20, 12, 4, 0.42),
+    0 1px 0 rgba(30, 18, 8, 0.55),
+    var(--sx, 0px) var(--sy, 4px) var(--sb, 6px) -1px rgba(28, 16, 6, var(--sha, 0.44)),
+    calc(var(--sx, 0px) * 2.6) calc(var(--sy, 4px) * 2.2) 15px -6px rgba(28, 16, 6, 0.36);
+}
+/* 书脊上的明暗：高光位置 --hlx、强度 --hl；左右两端 --shl / --shr */
+.pbook__spine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 230% at var(--hlx, 30%) -50%, rgba(255, 250, 236, var(--hl, 0.34)) 0%, rgba(255, 250, 236, 0) 60%),
+    linear-gradient(90deg, rgba(0, 0, 0, var(--shl, 0.24)) 0%, rgba(0, 0, 0, 0) 10%, rgba(0, 0, 0, 0) 76%, rgba(0, 0, 0, var(--shr, 0.32)) 100%);
+}
+.pbook__spine > * { position: relative; z-index: 1; }
+.pbook__band {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  width: 5px;
+  background: var(--acc, transparent);
+  pointer-events: none;
+}
+.pbook__t {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: var(--fs, 24px);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.24);
+}
+.pbook__a {
+  margin-left: auto;
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: calc(var(--fs, 24px) * 0.54);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  opacity: 0.82;
+}
+
+/* ---------------- 窄屏：书墙收起，书桌 + 书堆亮出 ---------------- */
+@media (max-width: 900px) {
+  .bw__rows { display: none; }
+  .bw__pile { display: block; }
+  .bw__sign-d,
+  .bw__sign-di { display: none; }
+
+  /* 招牌换成手写体海报风的「书籍」：两个字一高一低、各歪一个角度，像随手写下的标题 */
+  .bw__sign { left: 0; right: 0; top: 0; height: 150px; gap: 0; z-index: 6; }
+  .bw__poster {
+    position: relative;
+    display: block;
+    width: 196px;
+    height: 138px;
+    margin: 0 auto;
+  }
+  .bw__poster b {
+    position: absolute;
+    font-family: var(--f-hand);
+    font-weight: 400;
+    font-size: 92px;
+    line-height: 1;
+    letter-spacing: 0;
+    color: #33241a;
+    text-shadow: 0 1px 0 rgba(255, 250, 238, 0.7), 0 5px 12px rgba(70, 46, 24, 0.24);
+  }
+  .bw__poster-a { left: 16px; top: 2px; font-size: 96px; transform: rotate(-11deg); }
+  .bw__poster-b { left: 102px; top: 44px; font-size: 84px; transform: rotate(7deg); }
+
+  /* 这面墙改用更淡的米灰绿纸色 + 柔和天光（不再偏橙），与拼贴的旧纸 / 鼠尾草绿同一色温 */
+  .bw__bg {
+    background:
+      radial-gradient(42% 34% at 8% 60%, rgba(226, 214, 186, 0.5) 0%, rgba(226, 214, 186, 0) 72%),
+      radial-gradient(74% 54% at 16% 2%, #f4efe2 0%, rgba(244, 239, 226, 0) 60%),
+      radial-gradient(112% 90% at 92% 96%, rgba(108, 94, 74, 0.52) 0%, rgba(108, 94, 74, 0) 64%),
+      linear-gradient(164deg, #ebe6d7 0%, #ddd6c3 46%, #c2b8a0 100%);
+  }
+  .bw__bg::after {
+    background:
+      linear-gradient(108deg, rgba(255, 248, 230, 0.62) 0%, rgba(255, 244, 218, 0.28) 30%, rgba(255, 242, 214, 0) 56%),
+      linear-gradient(108deg, rgba(88, 70, 46, 0.1) 8%, rgba(88, 70, 46, 0) 10%, rgba(88, 70, 46, 0) 26%, rgba(88, 70, 46, 0.06) 27.4%, rgba(88, 70, 46, 0) 29%);
+    clip-path: polygon(0 0, 58% 0, 100% 100%, 16% 100%);
+  }
+  .bw__shade {
+    background:
+      radial-gradient(118% 92% at 34% 38%, rgba(58, 40, 20, 0) 42%, rgba(58, 40, 20, 0.16) 76%, rgba(44, 27, 11, 0.42) 100%),
+      linear-gradient(180deg, rgba(58, 40, 20, 0.08) 0%, rgba(58, 40, 20, 0) 14%, rgba(58, 40, 20, 0) 78%, rgba(28, 14, 5, 0.32) 100%);
+  }
+
+  /* 木桌：占画面最底部 260px（stage 390×800 坐标） */
+  .bw__desk {
+    display: block;
+    position: absolute;
+    left: -30px;
+    right: -30px;
+    bottom: 0;
+    height: 260px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  /* 墙脚落在桌后沿的暗影 */
+  .bw__desk::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 244px;
+    height: 110px;
+    background: linear-gradient(180deg, rgba(52, 32, 14, 0) 0%, rgba(52, 32, 14, 0.18) 46%, rgba(36, 20, 8, 0.5) 100%);
+  }
+  /* 桌面（从后沿向前的一截木面） */
+  .bw__desk-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 116px;
+    display: block;
+    background: url("../img/wood-oak-h.webp") center 30% / cover no-repeat;
+    border-top: 1px solid rgba(255, 226, 180, 0.34);
+  }
+  .bw__desk-top::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(180deg, rgba(20, 10, 4, 0.18) 0 1.5px, rgba(20, 10, 4, 0) 1.5px 10px),
+      linear-gradient(180deg, rgba(58, 32, 13, 0.5) 0%, rgba(46, 25, 10, 0.6) 44%, rgba(20, 10, 4, 0.82) 100%);
+    mix-blend-mode: multiply;
+  }
+  /* 桌面受光：台灯已去掉，只留一层很淡的天光（中间略亮、两端略沉） */
+  .bw__desk-top::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(58% 130% at 46% 0%, rgba(255, 240, 214, 0.3) 0%, rgba(255, 234, 200, 0) 72%),
+      linear-gradient(90deg, rgba(20, 12, 6, 0.22) 0%, rgba(20, 12, 6, 0) 22%, rgba(20, 12, 6, 0) 78%, rgba(20, 12, 6, 0.24) 100%);
+    mix-blend-mode: normal;
+  }
+  /* 桌沿与桌板正面 */
+  .bw__desk-front {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 112px;
+    bottom: 0;
+    display: block;
+    border-top: 1px solid rgba(255, 208, 146, 0.3);
+    background: url("../img/wood-oak-h.webp") center 70% / cover no-repeat;
+    box-shadow:
+      inset 0 8px 10px -6px rgba(0, 0, 0, 0.7),
+      inset 0 -46px 50px -30px rgba(0, 0, 0, 0.72);
+  }
+  .bw__desk-front::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(180deg, rgba(16, 8, 4, 0.22) 0 2px, rgba(16, 8, 4, 0) 2px 11px),
+      linear-gradient(90deg, rgba(12, 6, 3, 0.5) 0%, rgba(12, 6, 3, 0) 22%, rgba(12, 6, 3, 0) 78%, rgba(12, 6, 3, 0.5) 100%),
+      linear-gradient(180deg, rgba(44, 24, 10, 0.42) 0%, rgba(32, 17, 7, 0.66) 32%, rgba(14, 7, 3, 0.88) 100%);
+    mix-blend-mode: multiply;
+  }
+  .bw__desk-front::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 11px;
+    background: linear-gradient(180deg, rgba(255, 214, 152, 0.42) 0%, rgba(255, 204, 136, 0.14) 42%, rgba(255, 204, 136, 0) 100%);
+  }
+
+  /* 一只粗陶茶杯，放在桌面前沿右侧 */
+  .bw__cup {
+    display: block;
+    position: absolute;
+    right: 48px;
+    bottom: 150px;
+    width: 40px;
+    height: 40px;
+    z-index: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 4px rgba(16, 8, 3, 0.5));
+  }
+  .bw__cup::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 5px;
+    width: 30px;
+    height: 30px;
+    border-radius: 4px 4px 13px 13px / 3px 3px 12px 12px;
+    background: linear-gradient(90deg, #cdb591 0%, #f4e8d2 32%, #e0ccab 62%, #947c5c 100%);
+    box-shadow: inset 0 -4px 5px rgba(70, 44, 20, 0.3);
+  }
+  .bw__cup::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 1px;
+    width: 30px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(50% 62% at 50% 44%, #7a431e 0%, #3d1e0c 62%, #e9d9bd 66%, #f7eedb 100%);
+    box-shadow: 0 1px 0 rgba(255, 246, 228, 0.5);
+  }
+  .bw__cup i {
+    position: absolute;
+    right: 0;
+    top: 10px;
+    width: 13px;
+    height: 16px;
+    border: 3px solid #e2cfae;
+    border-left-color: transparent;
+    border-radius: 0 50% 50% 0 / 0 50% 50% 0;
+    transform: rotate(4deg);
+  }
+
+  /* 书堆在桌面上的位置由 .pile 的 bottom/left 给出；这里只调整桌上的层叠 */
+  .bw__pile { z-index: 3; }
+  .bw__col--d { display: none; }
+  .bw__col--m { display: block; }
+
+  /* 提示放在桌板正面（深色木头上用浅色字） */
+  .bw__cue {
+    bottom: 18px;
+    z-index: 7;
+    color: rgba(247, 232, 206, 0.92);
+    text-shadow: 0 1px 2px rgba(14, 7, 3, 0.7);
+    font-size: 16px;
+    letter-spacing: 0.14em;
+    gap: 7px;
+  }
+  .bw__cue-d { display: none; }
+  .bw__cue-m { display: inline; }
+}
+
+/* ============================================================
+   阅读手账 · 翻开一本（照着「摊在深色木桌上的实体书」来做）
+   点书堆（手机）或任意一本（桌面）→《鳄鱼手记》飞到眼前 →
+   封面绕书脊翻开 → 竖屏单页阅读：米白纸页、小字、大留白
+   每页两则问答（文字为主体，封面只在书合着的时候出现）
+   点右侧翻页；末页再点一下，书本合上飞回原处；读完后出现「下一板块」
+   ============================================================ */
+
+/* 桌面端书墙：每一本都能点 */
+.bw__bk {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bw__bk:hover .bw__bk-in,
+.bw__bk:focus-visible .bw__bk-in {
+  transform: translateY(-7px) rotate(var(--r, 0deg)) rotateY(calc(var(--ry, 0deg) - 7deg)) rotateX(var(--rx, 1.2deg));
+}
+.bw__bk:active .bw__bk-in {
+  transform: translateY(-2px) rotate(var(--r, 0deg)) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 1.2deg));
+  transition-duration: 0.14s;
+}
+.bw__bk:focus-visible { outline: 2px solid rgba(143, 59, 49, 0.7); outline-offset: 5px; border-radius: 4px; }
+
+.bookshall.is-reading .books__back {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* ---------------- 阅读层 ---------------- */
+.breader {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.2vh, 22px);
+  touch-action: manipulation;
+}
+.breader[hidden] { display: none !important; }
+
+/* 背景：斜着铺开的深胡桃木桌面 + 台灯暖光 + 暗角 */
+.breader__veil {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #140d09;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.breader.is-on .breader__veil { opacity: 1; }
+.breader__veil::before {
+  content: "";
+  position: absolute;
+  left: -32%;
+  right: -32%;
+  top: -34%;
+  bottom: -34%;
+  background: url("../img/wood-oak-back.webp") center / 118% auto repeat;
+  transform: rotate(26deg);
+  filter: brightness(0.3) saturate(0.7) contrast(1.1);
+}
+.breader__veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 58% 42%, rgba(255, 216, 154, 0.2) 0%, rgba(255, 206, 136, 0.05) 44%, rgba(8, 5, 3, 0) 74%),
+    radial-gradient(118% 100% at 50% 48%, rgba(8, 5, 3, 0) 40%, rgba(8, 5, 3, 0.66) 100%),
+    linear-gradient(180deg, rgba(8, 5, 3, 0.34) 0%, rgba(8, 5, 3, 0) 26%, rgba(8, 5, 3, 0.32) 100%);
+}
+
+.breader__x {
+  position: absolute;
+  top: clamp(12px, 2.4vh, 22px);
+  right: clamp(10px, 2.2vw, 24px);
+  z-index: 8;
+  padding: 8px 15px 7px;
+  font-family: var(--f-hand);
+  font-size: clamp(14px, 1.1vw, 17px);
+  letter-spacing: 0.08em;
+  color: #eadcc4;
+  background: rgba(30, 20, 14, 0.62);
+  border: 1px solid rgba(234, 210, 172, 0.28);
+  border-radius: 2px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.4s ease 0.3s, background 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.breader.is-on .breader__x { opacity: 1; }
+.breader__x:hover,
+.breader__x:focus-visible { background: rgba(58, 40, 28, 0.86); }
+
+/* ---------------- 摊开的书 ---------------- */
+.rwrap {
+  position: relative;
+  z-index: 2;
+  width: min(89vw, calc((100svh - 132px) * 0.70), 428px);
+  aspect-ratio: 7 / 10;
+  transform: rotate(-1.7deg);
+  filter: drop-shadow(0 26px 32px rgba(0, 0, 0, 0.55)) drop-shadow(0 48px 60px rgba(0, 0, 0, 0.35));
+}
+
+/* 左页：翻开后从装订沟里斜伸出来的一小截，带弧度与暗部 */
+.rleft {
+  position: absolute;
+  right: 96.5%;
+  top: 1.8%;
+  bottom: 1.8%;
+  width: 26%;
+  z-index: 0;
+  transform-origin: 100% 50%;
+  transform: perspective(720px) rotateY(46deg);
+  border-radius: 8px 0 0 8px;
+  background:
+    linear-gradient(90deg, rgba(16, 10, 6, 0.66) 0%, rgba(92, 72, 50, 0.42) 20%, rgba(230, 220, 202, 0.92) 52%, #ede5d4 74%, #c9bba1 100%);
+  box-shadow:
+    inset 18px 0 26px -14px rgba(16, 10, 6, 0.55),
+    inset -12px 0 20px -8px rgba(40, 26, 14, 0.5);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.breader.is-open .rleft { opacity: 1; transition: opacity 0.35s ease 0.34s; }
+
+.rbook {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  container-type: inline-size;
+  perspective: 1900px;
+  border-radius: 2px 9px 9px 2px;
+  background: #f1e9d8;
+  /* 纸页厚度 + 露在页边的墨绿布面书壳（参考图右侧那一道青绿） */
+  box-shadow:
+    2px 2px 0 -1px #e8dfcc,
+    4px 4px 0 -1px #41615d,
+    6px 6px 0 -1px #36534f,
+    7px 7px 0 -1px #d0c3aa,
+    0 20px 30px -14px rgba(0, 0, 0, 0.55);
+  transform-origin: 50% 50%;
+  transition: transform 0.64s cubic-bezier(0.2, 0.74, 0.2, 1);
+  will-change: transform;
+}
+
+.rpages {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-style: preserve-3d;
+  border-radius: 2px 9px 9px 2px;
+}
+
+/* ---------------- 单页 ---------------- */
+.rpage {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 8.4cqw 10.2cqw 6.8cqw 15.4cqw;
+  color: #352b22;
+  background:
+    radial-gradient(124% 88% at 88% 4%, rgba(255, 252, 242, 0.9) 0%, rgba(255, 252, 242, 0) 56%),
+    radial-gradient(120% 90% at 16% 100%, rgba(186, 168, 142, 0.3) 0%, rgba(186, 168, 142, 0) 62%),
+    linear-gradient(180deg, #f4eddf 0%, #efe7d7 58%, #e8dfcc 100%);
+  border-radius: 2px 9px 9px 2px;
+  overflow: hidden;
+}
+.rpage.is-on { display: flex; }
+/* 纸纹 */
+.rpage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../img/paper-bg.webp") 0 0 / 300px 300px repeat;
+  opacity: 0.24;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+/* 靠书脊的弧度暗部 */
+.rpage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  background: linear-gradient(90deg, rgba(44, 28, 14, 0.44) 0%, rgba(44, 28, 14, 0.16) 36%, rgba(44, 28, 14, 0) 100%);
+  pointer-events: none;
+}
+.rpage > * { position: relative; z-index: 1; }
+
+/* 页眉：左上角的小日期，右上角一行极淡的栏目名 */
+.rp__run {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4cqw;
+  white-space: nowrap;
+}
+.rp__date {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: 2.6cqw;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: rgba(78, 62, 46, 0.68);
+}
+.rp__book {
+  font-family: var(--f-mono);
+  font-size: 2.05cqw;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  color: rgba(78, 62, 46, 0.4);
+}
+.rp__foot {
+  display: flex;
+  justify-content: flex-end;
+  font-family: var(--f-mono);
+  font-size: 2.05cqw;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  color: rgba(78, 62, 46, 0.4);
+}
+
+/* 正文：两则问答在页心偏下处安静地排开，四周留白 */
+.rp__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8.5cqw;
+  padding: 4.4cqw 0 2.4cqw;
+}
+.rp__item { min-width: 0; }
+/* 每则问答：左边是手写问答，右边是贴纸一样的封面 + 封面下一句简介 */
+.rp__ans {
+  display: flex;
+  align-items: flex-start;
+  gap: 3cqw;
+  margin-top: 1.7cqw;
+}
+.rp__ans .rp__txt { flex: 1; min-width: 0; padding-top: 0.3cqw; }
+.rp__tag {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 1.8cqw;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: 3.95cqw;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  color: #7d6a55;
+}
+.rp__tag b {
+  font-family: var(--f-mono);
+  font-weight: 400;
+  font-size: 2.65cqw;
+  letter-spacing: 0.08em;
+  color: #a89680;
+}
+.rp__a {
+  margin: 1.8cqw 0 0;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: 6.2cqw;
+  line-height: 1.52;
+  letter-spacing: 0.035em;
+  color: #34291f;
+}
+.rp__a i {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.82em;
+  margin: 0 0.04em;
+  color: rgba(72, 56, 40, 0.56);
+}
+.rp__a--big {
+  margin-top: 1.6cqw;
+  font-size: 8cqw;
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: 0.03em;
+  color: #2c221a;
+}
+.rp__a--big i { font-size: 0.7em; }
+.rp__a--quote {
+  font-size: 6.35cqw;
+  font-weight: 400;
+  line-height: 1.66;
+  letter-spacing: 0.035em;
+}
+.rp__by {
+  margin: 1.7cqw 0 0;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: 4cqw;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  color: rgba(80, 64, 48, 0.84);
+}
+.rp__by i {
+  font-family: var(--f-serif);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.9em;
+  margin-right: 0.5em;
+  color: rgba(84, 68, 52, 0.5);
+}
+
+/* ---------------- 贴纸封面 + 封面下的那句简介 ---------------- */
+.rp__stk {
+  flex: 0 0 auto;
+  width: 20.6cqw;
+  margin: 0 0.4cqw 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rp__thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 1.05cqw 1.05cqw 1.3cqw;
+  background: #fcf8ee;
+  border-radius: 0.6cqw;
+  box-shadow:
+    0 0 0 0.35cqw rgba(252, 248, 238, 0.94),
+    0 1px 1px rgba(40, 24, 10, 0.3),
+    0 7px 11px -5px rgba(40, 24, 10, 0.48);
+  transform: rotate(var(--rot, 3deg));
+}
+/* 顶部贴着一小截和纸胶带 */
+.rp__thumb::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2.2cqw;
+  width: 8.2cqw;
+  height: 3.1cqw;
+  background: linear-gradient(180deg, rgba(236, 217, 178, 0.94), rgba(220, 196, 150, 0.9));
+  box-shadow: 0 1px 1px rgba(40, 24, 10, 0.16);
+  transform: translateX(-50%) rotate(-3deg);
+  border-left: 1px dashed rgba(255, 250, 236, 0.55);
+  border-right: 1px dashed rgba(255, 250, 236, 0.55);
+}
+.rp__thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ar, 900 / 1240);
+  object-fit: cover;
+  border-radius: 0.25cqw;
+}
+/* 封面下面的一句话简介：衬线小字、赭红棕，和手写问答明显区分 */
+.rp__cap {
+  margin-top: 2.2cqw;
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: 2.9cqw;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #9a5f42;
+}
+/* 05：六本没读完的书叠成一小摞贴纸 */
+.rp__stk--fan { width: 20.8cqw; }
+.rp__fan {
+  position: relative;
+  display: block;
+  width: 20.8cqw;
+  height: 25.6cqw;
+  margin-top: 1.2cqw;
+}
+.rp__mini {
+  position: absolute;
+  left: calc(var(--i) * 1.72cqw);
+  top: calc(var(--i) * 1.7cqw);
+  width: 11.8cqw;
+  height: 16.8cqw;
+  padding: 0.5cqw;
+  background: #fcf8ee;
+  border-radius: 0.45cqw;
+  box-shadow:
+    0 0 0 0.3cqw rgba(252, 248, 238, 0.9),
+    0 1px 1px rgba(40, 24, 10, 0.26),
+    0 5px 8px -4px rgba(40, 24, 10, 0.42);
+  transform: rotate(var(--rr, 0deg));
+  overflow: hidden;
+  z-index: var(--i);
+}
+.rp__mini:nth-child(1) { --rr: -4deg; }
+.rp__mini:nth-child(2) { --rr: 2.4deg; }
+.rp__mini:nth-child(3) { --rr: -2deg; }
+.rp__mini:nth-child(4) { --rr: 3deg; }
+.rp__mini:nth-child(5) { --rr: -2.6deg; }
+.rp__mini:nth-child(6) { --rr: 3.6deg; }
+.rp__mini img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.2cqw;
+}
+.rp__mini--cloth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5cqw;
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 1.85cqw;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #e9d6ae;
+  background: linear-gradient(160deg, #2b3b57 0%, #18213a 100%);
+}
+
+/* 05 很多 + 一长串没读完的书 */
+.rp__a--many {
+  margin-top: 1.6cqw;
+  font-size: 8.6cqw;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  color: #2c221a;
+}
+.rp__list {
+  margin-top: 1.7cqw;
+  font-size: 4.05cqw;
+  font-weight: 400;
+  line-height: 1.68;
+  letter-spacing: 0.02em;
+  color: #352a20;
+}
+
+/* 06 理论 */
+.rp__src {
+  margin: 1.9cqw 0 0;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: 4.25cqw;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: rgba(84, 68, 52, 0.82);
+}
+.rp__theory {
+  margin-top: 1.3cqw;
+  font-size: 8.1cqw;
+  font-weight: 400;
+  line-height: 1.26;
+  letter-spacing: 0.03em;
+  color: #2c221a;
+}
+.rp__theory span { display: block; white-space: nowrap; }
+.rp__theory small {
+  display: inline-block;
+  margin: 0 0.36em 0 0.04em;
+  font-weight: 400;
+  font-size: 0.52em;
+  letter-spacing: 0.05em;
+  color: rgba(84, 68, 52, 0.76);
+}
+.rp__theory .l2 { padding-left: 5.4cqw; }
+
+/* ---------------- 翻页用的那张纸 ---------------- */
+.rleaf {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.rface {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 2px 9px 9px 2px;
+  background: #f1e9d8;
+}
+.rface--b { transform: rotateY(180deg); }
+.rleaf .rpage { border-radius: inherit; }
+.rback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 5cqw 7cqw;
+  background:
+    linear-gradient(270deg, rgba(74, 48, 24, 0.1) 0, rgba(74, 48, 24, 0) 14%),
+    url("../img/paper-bg.webp") 0 0 / 300px 300px repeat,
+    #eee5d4;
+  background-blend-mode: normal, multiply, normal;
+  font-family: var(--f-mono);
+  font-size: 2.1cqw;
+  letter-spacing: 0.18em;
+  color: rgba(78, 56, 36, 0.4);
+}
+.rleaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 2px 9px 9px 2px;
+  background: linear-gradient(90deg, rgba(28, 15, 7, 0.36) 0%, rgba(28, 15, 7, 0) 26%, rgba(28, 15, 7, 0) 82%, rgba(28, 15, 7, 0.16) 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.rleaf--fwd { animation: rLeafFwd 0.74s cubic-bezier(0.36, 0.06, 0.22, 1) both; }
+.rleaf--fwd::after { animation: rLeafShade 0.74s ease both; }
+.rleaf--back { animation: rLeafBack 0.74s cubic-bezier(0.36, 0.06, 0.22, 1) both; }
+.rleaf--back::after { animation: rLeafShadeBack 0.74s ease both; }
+@keyframes rLeafFwd {
+  0% { transform: rotateY(0deg); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: rotateY(-176deg); opacity: 0; }
+}
+@keyframes rLeafBack {
+  0% { transform: rotateY(-176deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: rotateY(0deg); opacity: 1; }
+}
+@keyframes rLeafShade {
+  0% { opacity: 0; }
+  40% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+@keyframes rLeafShadeBack {
+  0% { opacity: 0.35; }
+  55% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* ---------------- 封面（合上时盖在书页上，翻开时绕书脊转走） ---------------- */
+.rcover {
+  position: absolute;
+  inset: -3px -5px -5px -3px;
+  z-index: 25;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  opacity: 1;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.4, 0.04, 0.3, 1), opacity 0.08s linear 0.34s;
+}
+.breader.is-open .rcover {
+  transform: rotateY(-168deg);
+  opacity: 0;
+  transition: transform 0.72s cubic-bezier(0.32, 0.06, 0.22, 1), opacity 0.14s linear 0.56s;
+}
+.rcover__f,
+.rcover__b {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 3px 10px 10px 3px;
+}
+.rcover__f {
+  background: #1b0f16;
+  box-shadow: inset 0 0 0 1px rgba(255, 244, 226, 0.1), 0 16px 30px -14px rgba(0, 0, 0, 0.6);
+}
+.rcover__f img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rcover__sp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 7.5%;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.56) 0%, rgba(255, 255, 255, 0.1) 42%, rgba(0, 0, 0, 0.3) 58%, rgba(0, 0, 0, 0) 100%);
+}
+.rcover__sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, rgba(255, 250, 238, 0.2) 0%, rgba(255, 250, 238, 0.04) 18%, rgba(255, 250, 238, 0) 34%, rgba(255, 250, 238, 0) 72%, rgba(255, 250, 238, 0.08) 100%);
+}
+.rcover__b {
+  transform: rotateY(180deg);
+  border-radius: 10px 3px 3px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(100% 84% at 72% 16%, #2c4a47 0%, #1d3533 56%, #122423 100%);
+  box-shadow: inset 0 0 0 1px rgba(226, 240, 232, 0.08);
+}
+.rcover__b::before {
+  content: "";
+  position: absolute;
+  inset: 5.5%;
+  border: 1px solid rgba(226, 234, 222, 0.2);
+  border-radius: 2px;
+}
+.rcover__plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.3cqw;
+  width: 64%;
+  padding: 4.2cqw 2cqw 3.2cqw;
+  background: #f1e8d5;
+  color: #2c1f14;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transform: rotate(-1.6deg);
+}
+.rcover__plate b {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 5.4cqw;
+  line-height: 1.1;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+}
+.rcover__plate i {
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-size: 2.1cqw;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  color: rgba(78, 56, 36, 0.72);
+}
+.rcover__plate em {
+  font-family: var(--f-hand);
+  font-style: normal;
+  font-size: 4.1cqw;
+  line-height: 1.1;
+  color: #8f3b31;
+}
+.rcover__plate u {
+  width: 82%;
+  padding-top: 1.2cqw;
+  border-top: 1px solid rgba(78, 56, 36, 0.3);
+  font-family: var(--f-mono);
+  font-size: 1.8cqw;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-decoration: none;
+  color: rgba(78, 56, 36, 0.52);
+  white-space: nowrap;
+}
+
+/* ---------------- 左右两半的点击区 ---------------- */
+.rtap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 40;
+  width: 50%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rtap--prev { left: 0; }
+.rtap--next { right: 0; }
+.rtap:focus-visible { outline: 2px solid rgba(255, 226, 172, 0.85); outline-offset: 4px; border-radius: 3px; }
+
+/* ---------------- 书下的提示与页码点 ---------------- */
+.rbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
+  min-height: 42px;
+  opacity: 0;
+  transition: opacity 0.4s ease 0.35s;
+}
+.breader.is-on .rbar { opacity: 1; }
+.rbar__hint {
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.25vw, 18px);
+  letter-spacing: 0.16em;
+  color: rgba(242, 228, 202, 0.9);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+.rbar__dots { display: flex; gap: 9px; }
+.rbar__dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(242, 228, 202, 0.26);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+.rbar__dots i.on { background: #e3bf7b; transform: scale(1.3); }
+
+/* 预览冻结态：截图 / ?preview 时不要任何过渡与翻页动画 */
+.breader.is-still,
+.breader.is-still * { transition: none !important; animation: none !important; }
+
+@media (max-width: 760px) {
+  .rwrap { width: min(88vw, calc((100svh - 128px) * 0.70), 420px); }
+  .breader { gap: 12px; }
+  .rbar { min-height: 38px; gap: 8px; }
+  .rbar__hint { font-size: 15px; letter-spacing: 0.12em; }
+}
+@media (max-height: 660px) {
+  .rwrap { width: min(86vw, calc((100svh - 108px) * 0.70)); }
+  .breader { gap: 8px; }
+  .rbar { min-height: 32px; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rbook { transition: none; }
+  .rleaf { display: none; }
+}
+
+/* ============================================================
+   2026-12-28 重做：与首页同一套「灰石 + 奶油旧纸 + 自然拼贴」
+   灰石底（与 base/首页同一组水彩晕与纸纹）、手撕纸搁板、纸胶带、旧纸剪片；
+   手机端撤掉木桌与茶杯，书堆改落在灰石上的一张奶油大纸上，
+   封面用漫画颗粒版（comic/*.webp）+ 墨线描边 + 平涂硬投影。
+   ============================================================ */
+.hall.is-books { background: #55525a; color: #f2eae0; }
+
+.bookshall {
+  --bk-ink: #2f2521;
+  --bk-soft: #6f5c52;
+  --bk-paper: #f4ebdc;
+  --bk-paper-hi: #fbf6ea;
+  --bk-rose: #b87c88;
+  --bk-wine: #8a3d47;
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.20) 0%, rgba(34, 28, 34, 0.20) 100%),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+.books__scroll { scrollbar-color: rgba(246, 238, 226, 0.4) transparent; }
+.books__scroll::-webkit-scrollbar-thumb { background: rgba(246, 238, 226, 0.38); }
+
+/* 顶栏按钮：与音乐厅 / 信板块同款白纸切签 */
+.books__back,
+.books__next {
+  padding: 9px 18px 8px 16px;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.2vw, 17px);
+  letter-spacing: 0.1em;
+  color: #241f1e;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #fbfaf5 0%, #f0ece1 100%);
+  border: 1px solid rgba(20, 20, 20, 0.62);
+  border-radius: 5px 3px 4px 2px;
+  box-shadow:
+    inset 0 0 0 2px #faf8f2,
+    inset 0 0 0 3px rgba(20, 20, 20, 0.24),
+    3px 3px 0 rgba(124, 36, 28, 0.2),
+    0 5px 10px -5px rgba(20, 20, 20, 0.45);
+  transform: rotate(-1.3deg);
+  transition: opacity 0.8s ease 0.5s, transform 0.4s var(--ease-out), box-shadow 0.3s ease, background 0.3s ease;
+}
+.books__next {
+  padding: 9px 18px 8px 16px;
+  transform: rotate(1.3deg) translateY(8px);
+  transition: opacity 0.6s ease 0.15s, transform 0.4s var(--ease-out), box-shadow 0.3s ease, background 0.3s ease;
+}
+.bookshall.is-end .books__next { transform: rotate(1.3deg) translateY(0); }
+.books__back:hover,
+.books__back:focus-visible,
+.books__next:hover,
+.books__next:focus-visible {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #ffffff 0%, #f7f4ec 100%);
+  transform: rotate(0deg) translateY(-1px);
+  box-shadow:
+    inset 0 0 0 2px #fcfaf6,
+    inset 0 0 0 3px rgba(20, 20, 20, 0.26),
+    3px 4px 0 rgba(124, 36, 28, 0.24),
+    0 9px 15px -6px rgba(20, 20, 20, 0.55);
+}
+.bookshall.is-end .books__next:hover,
+.bookshall.is-end .books__next:focus-visible { transform: rotate(0deg) translateY(-1px); }
+.books__back:focus-visible,
+.books__next:focus-visible { outline: 1.5px dashed rgba(124, 36, 28, 0.8); outline-offset: 3px; }
+
+/* ---------------- 灰石墙面 ---------------- */
+.bw { background: transparent; color: var(--bk-ink); }
+.bw__bg {
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.20) 0%, rgba(34, 28, 34, 0.20) 100%),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+.bw__bg::before {
+  background:
+    radial-gradient(64% 58% at 50% 44%, rgba(255, 248, 236, 0.10) 0%, rgba(255, 248, 236, 0) 68%),
+    radial-gradient(40% 44% at 8% 96%, rgba(20, 14, 20, 0.22) 0%, rgba(20, 14, 20, 0) 70%);
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+.bw__bg::after {
+  background:
+    url("../img/zine/paper-tooth.webp") 0 0 / 560px 560px repeat,
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat;
+  opacity: 0.26;
+  mix-blend-mode: soft-light;
+  clip-path: none;
+}
+.bw__shade {
+  background:
+    radial-gradient(120% 100% at 46% 46%, rgba(14, 11, 16, 0) 52%, rgba(14, 11, 16, 0.18) 82%, rgba(14, 11, 16, 0.38) 100%),
+    linear-gradient(180deg, rgba(14, 11, 16, 0.12) 0%, rgba(14, 11, 16, 0) 14%, rgba(14, 11, 16, 0) 84%, rgba(14, 11, 16, 0.30) 100%);
+}
+
+/* 墙上的手写招牌：奶油色手写字 + 豆沙红错版影（和信板块标题同一手法） */
+.bw__sign { top: 10px; height: 82px; gap: 28px; color: rgba(246, 238, 228, 0.66); }
+.bw__sign-c b {
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: 42px;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  color: #f7efe3;
+  text-shadow:
+    0.026em 0.018em 0 rgba(168, 100, 112, 0.78),
+    0 6px 18px rgba(10, 8, 12, 0.55);
+}
+.bw__sign-c i { margin-top: 7px; color: rgba(244, 235, 224, 0.64); }
+.bw__sign-l,
+.bw__sign-r { color: rgba(244, 235, 224, 0.56); }
+.bw__sign-l i:first-child,
+.bw__sign-r i:first-child { color: rgba(250, 243, 233, 0.88); }
+
+/* ---------------- 自然拼贴层：旧纸剪片（带一圈奶油纸边与平涂影） ---------------- */
+.bwco {
+  filter:
+    saturate(0.84) sepia(0.10) contrast(1.02) brightness(1.02)
+    drop-shadow(1.5px 0 0 rgba(246, 238, 224, 0.92))
+    drop-shadow(-1.5px 0 0 rgba(246, 238, 224, 0.92))
+    drop-shadow(0 1.5px 0 rgba(246, 238, 224, 0.92))
+    drop-shadow(0 -1.5px 0 rgba(246, 238, 224, 0.92))
+    drop-shadow(3px 5px 3px rgba(16, 12, 18, 0.42));
+}
+/* 桌面（1440×880 舞台）：左右两列 + 底部留白，像贴在灰石墙上的剪贴本散页 */
+.bwd-slice     { left: 34px;   top: 98px;    width: 146px; --r: -6deg; }
+.bwd-bark      { left: 26px;   top: 318px;   width: 162px; --r: -4deg; }
+.bwd-tree      { left: 56px;   bottom: 26px; width: 94px;  --r: -5deg; }
+.bwd-mound     { left: 150px;  bottom: 30px; width: 104px; --r: 4deg; }
+.bwd-mountain  { right: 20px;  top: 92px;    width: 192px; --r: 3deg; }
+.bwd-lake      { right: 26px;  top: 292px;   width: 150px; --r: -2deg; }
+.bwd-leaf      { right: 44px;  top: 452px;   width: 100px; --r: 7deg; }
+.bwd-botanical { right: 24px;  bottom: 50px; width: 116px; --r: -4deg; }
+.bwd-boats     { left: 428px;  bottom: 24px; width: 126px; --r: -2deg; }
+
+/* 手撕纸搁板 + 两端纸胶带（撤掉木托架） */
+.bw__row::before,
+.bw__row::after {
+  bottom: -7px;
+  width: 52px;
+  height: 20px;
+  background: url("../img/q20/tape-sage.webp") center / 100% 100% no-repeat;
+  filter: saturate(0.62) brightness(0.98);
+  opacity: 0.88;
+  box-shadow: none;
+  clip-path: none;
+  z-index: 3;
+}
+.bw__row::before { left: 104px; transform: rotate(-5deg); }
+.bw__row::after { right: 104px; background-image: url("../img/q20/tape-pink.webp"); transform: rotate(4deg); }
+.bw__plank {
+  left: 44px;
+  right: 44px;
+  border-radius: 2px 3px 2px 3px;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 160px 160px repeat,
+    linear-gradient(180deg, #fbf5e8 0%, #f0e7d4 46%, #dccfb8 100%);
+  border: 1px solid rgba(40, 32, 34, 0.66);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, 0.9),
+    inset 0 -1px 0 rgba(60, 44, 36, 0.25),
+    3px 4px 0 rgba(24, 18, 22, 0.36),
+    0 8px 12px -8px rgba(12, 8, 12, 0.55);
+  clip-path: polygon(0 14%, 0.7% 0, 1.7% 26%, 2.3% 4%, 97.6% 2%, 98.4% 24%, 99.2% 0, 100% 38%, 99.3% 100%, 98.2% 76%, 97.4% 96%, 2.4% 98%, 1.6% 76%, 0.8% 100%, 0 74%);
+}
+
+/* 墙上的书：降一点商业光泽，加墨线边 + 纸颗粒 + 平涂影 */
+.bw__bk-shadow {
+  background: rgba(18, 14, 18, 0.42);
+  filter: blur(7px);
+  transform: translate(8px, 9px) rotate(1deg);
+}
+.bw__bk-cover {
+  border-radius: 2px 4px 4px 2px;
+  background: #efe7d7;
+  box-shadow:
+    0 0 0 1.5px rgba(30, 24, 24, 0.74),
+    3px 4px 0 rgba(22, 16, 20, 0.44),
+    0 12px 18px -8px rgba(12, 8, 12, 0.55);
+}
+.bw__bk-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 130px 130px repeat,
+    radial-gradient(rgba(28, 20, 18, 0.16) 0.6px, transparent 0.8px) 0 0 / 4px 4px;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+.bw__bk-cover img { filter: saturate(0.86) contrast(1.06) sepia(0.05) brightness(0.99); }
+.bw__bk-spine { opacity: 0.6; }
+.bw__bk-sheen { display: none; }
+.bw__bk-edge {
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 250, 240, 0.24),
+    inset -1px -1px 0 rgba(20, 14, 14, 0.42);
+}
+.bw__ribbon {
+  background: linear-gradient(180deg, #b85860 0%, #8e3c48 100%);
+  box-shadow: 0 0 0 1px rgba(30, 18, 20, 0.5), 2px 2px 0 rgba(22, 16, 20, 0.3);
+}
+.bw__bookend {
+  background: linear-gradient(100deg, #685c52 0%, #c2ac8a 28%, #ead9b5 45%, #a58862 64%, #594b41 100%);
+  filter: drop-shadow(2px 2px 0 rgba(20, 16, 20, 0.45));
+}
+.bw__stack i {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(30, 24, 24, 0.72),
+    2px 2px 0 rgba(22, 16, 20, 0.4);
+}
+.bw__stack i:nth-child(1) { background: url("../img/zine/grain-fine.png") 0 0 / 120px 120px, linear-gradient(90deg, #716b61 0%, #8e867a 32%, #736c62 100%); }
+.bw__stack i:nth-child(2) { background: url("../img/zine/grain-fine.png") 0 0 / 120px 120px, linear-gradient(90deg, #4f6a5c 0%, #688575 32%, #55705f 100%); }
+.bw__stack i:nth-child(3) { background: url("../img/zine/grain-fine.png") 0 0 / 120px 120px, linear-gradient(90deg, #a98452 0%, #c8a067 34%, #ad8955 100%); }
+
+.bw__motes i {
+  background: radial-gradient(circle, rgba(255, 250, 238, 0.9) 0%, rgba(255, 246, 228, 0.45) 42%, rgba(255, 246, 228, 0) 72%);
+  opacity: calc(var(--mo) * 0.72);
+}
+.bw__cue {
+  color: rgba(250, 243, 232, 0.9);
+  text-shadow: 0 1px 4px rgba(10, 8, 12, 0.68);
+}
+.bw__cue i { border-color: rgba(250, 243, 232, 0.9); background: none; }
+
+/* 手机端的纸垫：桌面端隐藏 */
+.bw__mat { display: none; }
+
+/* ============================================================
+   阅读层：同样回到灰石 + 奶油纸；书壳布面改豆沙酒红
+   ============================================================ */
+.breader__veil { background-color: #6f6c70; }
+.breader__veil::before {
+  left: 0; right: 0; top: 0; bottom: 0;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat,
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.24), rgba(34, 28, 34, 0.24)),
+    url("../img/zine/paper-tooth.webp") 0 0 / 560px 560px repeat,
+    #6f6c70;
+  transform: none;
+  filter: none;
+}
+.breader__veil::after {
+  background:
+    radial-gradient(112% 96% at 50% 46%, rgba(14, 11, 16, 0) 44%, rgba(14, 11, 16, 0.56) 100%),
+    linear-gradient(180deg, rgba(14, 11, 16, 0.24) 0%, rgba(14, 11, 16, 0) 22%, rgba(14, 11, 16, 0) 78%, rgba(14, 11, 16, 0.34) 100%);
+}
+.breader__x {
+  padding: 8px 15px 7px 13px;
+  font-family: var(--f-hand);
+  font-size: clamp(14px, 1.1vw, 17px);
+  color: #241f1e;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #fbfaf5 0%, #f0ece1 100%);
+  border: 1px solid rgba(20, 20, 20, 0.62);
+  border-radius: 4px 2px 5px 3px;
+  box-shadow:
+    inset 0 0 0 2px #faf8f2,
+    inset 0 0 0 3px rgba(20, 20, 20, 0.24),
+    3px 3px 0 rgba(124, 36, 28, 0.2),
+    0 5px 10px -5px rgba(20, 20, 20, 0.45);
+  transform: rotate(1.2deg);
+}
+.breader__x:hover,
+.breader__x:focus-visible {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #ffffff 0%, #f7f4ec 100%);
+  transform: rotate(0deg) translateY(-1px);
+}
+.rbook {
+  box-shadow:
+    2px 2px 0 -1px #e8dfcc,
+    4px 4px 0 -1px #8f4e58,
+    6px 6px 0 -1px #6f3843,
+    7px 7px 0 -1px #d0c3aa,
+    0 20px 30px -14px rgba(0, 0, 0, 0.55);
+}
+.rcover__b {
+  background: radial-gradient(100% 84% at 72% 16%, #84505a 0%, #643642 56%, #43222c 100%);
+}
+.rcover__b::before { border-color: rgba(244, 226, 220, 0.22); }
+.rtap:focus-visible { outline: 2px dashed rgba(246, 230, 224, 0.88); }
+.rbar__hint { color: rgba(250, 243, 233, 0.92); text-shadow: 0 1px 4px rgba(10, 8, 12, 0.65); }
+.rbar__dots i { background: rgba(250, 243, 233, 0.26); }
+.rbar__dots i.on { background: #e0b6bd; }
+
+/* ============================================================
+   窄屏 ≤900px：灰石 + 奶油大纸垫 + 自然拼贴 + 漫画颗粒书堆
+   ============================================================ */
+@media (max-width: 900px) {
+  .bw__bg {
+    background-color: #6f6c70;
+    background-image:
+      url("../img/zine/grain-fine.png"),
+      radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+      radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+      radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+      linear-gradient(180deg, rgba(34, 28, 34, 0.20), rgba(34, 28, 34, 0.20)),
+      url("../img/zine/paper-tooth.webp");
+    background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+    background-position: 0 0, center, center, center, center, 0 0;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  }
+  .bw__bg::before { background: radial-gradient(64% 58% at 50% 44%, rgba(255, 248, 236, 0.08), rgba(255, 248, 236, 0) 68%); opacity: 1; }
+  .bw__bg::after { clip-path: none; background: url("../img/zine/paper-tooth.webp") 0 0 / 560px 560px repeat, url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat; opacity: 0.24; mix-blend-mode: soft-light; }
+
+  /* 撤掉木桌、茶杯与墙上木招牌字，只留手写「书籍」 */
+  .bw__desk,
+  .bw__cup { display: none !important; }
+  .bw__sign { top: 6px; height: 146px; color: rgba(246, 238, 228, 0.66); }
+  .bw__sign-l,
+  .bw__sign-r { color: rgba(244, 235, 224, 0.58); }
+  .bw__sign-l i:first-child,
+  .bw__sign-r i:first-child { color: rgba(250, 243, 233, 0.88); }
+  .bw__poster { width: 214px; height: 144px; }
+  .bw__poster b {
+    color: #f7efe3;
+    text-shadow:
+      0.03em 0.02em 0 rgba(168, 100, 112, 0.8),
+      0 6px 18px rgba(10, 8, 12, 0.55);
+  }
+  .bw__poster-a { left: 14px; top: 4px; font-size: 88px; transform: rotate(-11deg); }
+  .bw__poster-b { left: 108px; top: 44px; font-size: 78px; transform: rotate(7deg); }
+
+  .bw__shade {
+    background:
+      radial-gradient(118% 92% at 42% 38%, rgba(14, 11, 16, 0) 46%, rgba(14, 11, 16, 0.18) 80%, rgba(14, 11, 16, 0.4) 100%),
+      linear-gradient(180deg, rgba(14, 11, 16, 0.10) 0%, rgba(14, 11, 16, 0) 16%, rgba(14, 11, 16, 0) 80%, rgba(14, 11, 16, 0.28) 100%);
+  }
+
+  /* 大纸垫：灰石面上的一张奶油旧纸（呼应首页长信封） */
+  .bw__mat {
+    display: block;
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 214px;
+    bottom: 58px;
+    z-index: 2;
+    pointer-events: none;
+    transform: rotate(-1.3deg);
+    background:
+      url("../img/zine/grain-fine.png") 0 0 / 180px 180px repeat,
+      radial-gradient(120% 80% at 18% 0%, rgba(255, 252, 244, 0.92) 0%, rgba(255, 252, 244, 0) 58%),
+      linear-gradient(172deg, #f9f2e5 0%, #efe5d3 58%, #e2d5bf 100%);
+    clip-path: polygon(0.8% 2%, 12% 0.6%, 27% 1.8%, 44% 0.2%, 63% 1.4%, 81% 0.4%, 99.2% 1.8%, 99.8% 16%, 98.6% 34%, 99.7% 54%, 98.8% 74%, 99.6% 94%, 86% 99.2%, 68% 97.8%, 49% 99.4%, 31% 98%, 14% 99.4%, 0.6% 97.6%, 1.4% 80%, 0.2% 60%, 1.2% 40%, 0.4% 20%);
+    box-shadow:
+      3px 6px 0 rgba(22, 16, 20, 0.30),
+      0 14px 24px -12px rgba(12, 8, 12, 0.6);
+  }
+  .bw__mat::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(80% 70% at 50% 46%, rgba(255, 252, 244, 0.4), rgba(255, 252, 244, 0) 70%),
+      linear-gradient(180deg, rgba(120, 92, 66, 0.1) 0%, rgba(120, 92, 66, 0) 12%);
+    pointer-events: none;
+  }
+  .bw__mat::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -9px;
+    width: 78px;
+    height: 26px;
+    margin-left: -39px;
+    background: url("../img/q20/tape-lilac.webp") center / 100% 100% no-repeat;
+    filter: saturate(0.6) brightness(0.98);
+    transform: rotate(-2deg);
+    opacity: 0.9;
+  }
+
+  .bw__pile { z-index: 3; }
+  .bw__col--d { display: none; }
+  .bw__col--m { display: block; }
+  .bw__collage { z-index: 4; }
+
+  /* 手机端拼贴：围绕纸垫与书堆的边角，一部分压在纸垫上 */
+  .bwm-mound    { left: -54px;  top: 118px; width: 142px; --r: -8deg; }
+  .bwm-mountain { right: -58px; top: 104px; width: 182px; --r: 4deg; }
+  .bwm-leaf     { right: -28px; top: 264px; width: 94px;  --r: 9deg; }
+  .bwm-tree     { left: -36px;  top: 398px; width: 98px;  --r: -4deg; }
+  .bwm-lake     { right: -40px; top: 508px; width: 124px; --r: 3deg; }
+  .bwm-bark     { left: -34px;  top: 566px; width: 124px; --r: -6deg; }
+  .bwm-slice    { left: 4px;    bottom: 56px; width: 96px; --r: -9deg; }
+  .bwm-boats    { left: 118px;  bottom: 68px; width: 132px; --r: -2deg; }
+
+  .bw__cue {
+    bottom: 16px;
+    z-index: 7;
+    color: rgba(250, 243, 232, 0.92);
+    text-shadow: 0 1px 4px rgba(10, 8, 12, 0.68);
+    font-size: 15.5px;
+    letter-spacing: 0.14em;
+  }
+  .bw__cue i { border-color: rgba(250, 243, 232, 0.9); background: none; }
+
+  /* 书堆：平涂硬投影 + 纸颗粒 + 墨线描边（封面本身已是漫画颗粒版） */
+  .pile {
+    filter:
+      drop-shadow(7px 8px 0 rgba(22, 16, 20, 0.32))
+      drop-shadow(0 12px 14px rgba(12, 8, 12, 0.34));
+  }
+  .pile::before {
+    background:
+      radial-gradient(48% 46% at 48% 50%, rgba(18, 14, 18, 0.52) 0%, rgba(18, 14, 18, 0.28) 48%, rgba(18, 14, 18, 0) 76%);
+    filter: blur(5px);
+  }
+  .pile::after {
+    left: -24px; right: -24px; top: -80px; bottom: 12px;
+    background:
+      url("../img/zine/grain-fine.png") 0 0 / 150px 150px repeat,
+      radial-gradient(54% 56% at 28% 24%, rgba(255, 244, 222, 0.22) 0%, rgba(255, 244, 222, 0) 64%),
+      radial-gradient(58% 60% at 74% 68%, rgba(20, 14, 16, 0.26) 0%, rgba(20, 14, 16, 0) 70%);
+    background-blend-mode: multiply, normal, normal;
+    opacity: 0.9;
+    mix-blend-mode: multiply;
+  }
+  .pbook__top {
+    border-radius: 2px 3px 0 0;
+    box-shadow: inset 0 0 0 1.5px rgba(24, 18, 20, 0.82);
+  }
+  .pbook__top img { filter: saturate(0.95) contrast(1.05) brightness(1.02); }
+  .pbook__top::before {
+    background: linear-gradient(180deg, rgba(20, 14, 16, 0) 58%, rgba(20, 14, 16, var(--cre, 0.3)) 100%);
+  }
+  .pbook__top::after {
+    background:
+      url("../img/zine/grain-fine.png") 0 0 / 110px 110px repeat,
+      linear-gradient(var(--ga, 118deg), rgba(255, 246, 222, var(--gl, 0.34)) 0%, rgba(255, 246, 222, 0) 32%, rgba(22, 14, 16, 0) 64%, rgba(22, 14, 16, var(--gs, 0.22)) 100%);
+    background-blend-mode: multiply, normal;
+    box-shadow: inset 0 0 0 1px rgba(22, 16, 18, 0.22);
+  }
+  .pbook__side {
+    background:
+      repeating-linear-gradient(180deg, rgba(54, 42, 38, 0.46) 0 1px, rgba(246, 238, 224, 0) 1px 3px),
+      linear-gradient(180deg, #f5ecdc 0%, #e5d8c2 55%, #d2c3aa 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(24, 18, 20, 0.78);
+  }
+  .pbook__spine {
+    background-image:
+      url("../img/zine/grain-fine.png"),
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
+      linear-gradient(180deg, var(--c1, #6b5a44) 0%, var(--c2, var(--c1, #55462f)) 100%);
+    background-size: 110px 110px, auto, auto;
+    background-blend-mode: multiply, normal, normal;
+    border-radius: 2px 2px 1px 1px;
+    box-shadow:
+      inset 0 0 0 1.5px rgba(20, 14, 16, 0.82),
+      inset 0 2px 0 rgba(255, 248, 230, 0.22),
+      3px 4px 0 rgba(22, 16, 20, 0.42),
+      calc(var(--sx, 0px) * 2.2) calc(var(--sy, 4px) * 2) 0 -2px rgba(22, 16, 20, 0.2);
+  }
+  .pbook__spine::after {
+    background:
+      linear-gradient(90deg, rgba(20, 14, 16, var(--shl, 0.22)) 0%, rgba(20, 14, 16, 0) 12%, rgba(20, 14, 16, 0) 80%, rgba(20, 14, 16, var(--shr, 0.28)) 100%),
+      radial-gradient(130% 240% at var(--hlx, 30%) -60%, rgba(255, 248, 230, var(--hl, 0.26)) 0%, rgba(255, 248, 230, 0) 58%);
+  }
+  .pbook__t { text-shadow: 0 1px 0 rgba(0, 0, 0, 0.42), 1px 1px 0 rgba(0, 0, 0, 0.28); }
+}
+
+@media (max-width: 380px) {
+  .bw__mat { left: 14px; right: 14px; top: 208px; bottom: 54px; }
+  .bw__poster { transform: scale(0.92); transform-origin: 50% 0; }
+  .bw__cue { font-size: 14.5px; letter-spacing: 0.1em; }
+}
+
+/* ============================================================
+   2026-12-28：阅读手账改为「一页一个问题」（共 6 页）+ 每页一段手记
+   单页排版：题号与问题 → 答案（书名/引句/理论）+ 封面贴纸 → 手记（豆沙色竖线）
+   ============================================================ */
+.rpage--one { padding: 7.6cqw 9.6cqw 5.8cqw 14.8cqw; }
+.rpage--one .rp__body { justify-content: center; gap: 0; padding: 2.4cqw 0 1.4cqw; }
+.rpage--one .rp__ans { gap: 3.2cqw; margin-top: 1.6cqw; }
+.rpage--one .rp__stk { width: 17.4cqw; margin-right: 0.2cqw; }
+.rpage--one .rp__stk--fan { width: 20.8cqw; }
+.rpage--one .rp__cap { margin-top: 1.9cqw; font-size: 2.75cqw; }
+.rpage--one .rp__a--big { font-size: 7.6cqw; }
+.rpage--one .rp__a--long { font-size: 6.15cqw; letter-spacing: 0.02em; }
+.rpage--one .rp__a--wp {
+  margin-top: 1.2cqw;
+  font-size: 4.95cqw;
+  line-height: 1.78;
+  letter-spacing: 0.04em;
+}
+.rpage--one .rp__by { margin-top: 1.3cqw; }
+.rpage--one .rp__src { margin-top: 1.4cqw; }
+.rpage--one .rp__theory { margin-top: 1cqw; }
+.rpage--one .rp__a--many { margin-top: 1cqw; }
+.rpage--one .rp__list { font-size: 3.95cqw; line-height: 1.62; }
+.rpage--one .rp__note {
+  position: relative;
+  margin: 3.2cqw 0 0;
+  padding: 0 0 0 3.1cqw;
+  font-family: var(--f-note);
+  font-weight: 400;
+  font-size: 4.05cqw;
+  line-height: 1.72;
+  letter-spacing: 0.035em;
+  color: #3a2e24;
+  text-align: justify;
+  overflow-wrap: anywhere;
+}
+.rpage--one .rp__note::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55cqw;
+  bottom: 0.55cqw;
+  width: 0.42cqw;
+  border-radius: 0.3cqw;
+  background: linear-gradient(180deg, rgba(184, 124, 136, 0.92) 0%, rgba(138, 61, 71, 0.5) 100%);
+}
+
+/* ============================================================
+   2026-12-28：书籍纸面颗粒与纸纤维纹理（阅读页 / 翻页 / 搁板 / 手机纸垫）
+   ============================================================ */
+.rpage::before {
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    url("../img/zine/paper-tooth.webp"),
+    url("../img/paper-bg.webp");
+  background-size: 170px 170px, 420px 420px, 280px 280px;
+  background-position: 0 0, 18px 12px, 0 0;
+  background-repeat: repeat, repeat, repeat;
+  opacity: 0.34;
+  mix-blend-mode: multiply;
+}
+.rpage::after {
+  box-shadow: inset 0 0 26px rgba(96, 76, 58, 0.10);
+}
+.rleaf::before {
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    url("../img/zine/paper-tooth.webp"),
+    url("../img/paper-bg.webp");
+  background-size: 170px 170px, 420px 420px, 280px 280px;
+  background-repeat: repeat;
+  opacity: 0.34;
+  mix-blend-mode: multiply;
+}
+.bw__plank::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 160px 160px, 380px 380px;
+  background-repeat: repeat;
+  opacity: 0.42;
+  mix-blend-mode: multiply;
+}
+.bw__plank > * { position: relative; z-index: 1; }

@@ -1,0 +1,241 @@
+/* ============================================================
+   《没有寄的信》LETTERS NEVER SENT · 2026
+   base.css — 字体、暖色木桌色板、全站通用规则
+   v5：竖排长页（木桌上的长信封），桌面 + 手机竖屏同一套竖排
+   ============================================================ */
+
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("../fonts/NotoSerifSC-VF.woff2") format("woff2"),
+       url("../fonts/NotoSerifSC-VF.ttf") format("truetype");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ChenYuluoyan";
+  src: url("../fonts/ChenYuluoyan.woff2") format("woff2"),
+       url("../fonts/ChenYuluoyan.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "WenDaoDiary";
+  src: url("../fonts/WenDaoDiary.woff2") format("woff2"),
+       url("../fonts/WenDaoDiary.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bahnschrift";
+  src: url("../fonts/Bahnschrift.woff2") format("woff2"),
+       url("../fonts/Bahnschrift.ttf") format("truetype");
+  font-weight: 300 700;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Garamond Local";
+  src: url("../fonts/Garamond-Italic.woff2") format("woff2"),
+       url("../fonts/Garamond-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* 色板（暖色 · 旧纸与胡桃木） */
+  --paper: #F4EBDA;
+  --paper-hi: #FBF5E8;
+  --cream: #EFE2C8;
+  --sand: #E3D2B4;
+  --mist: #D9C7A8;
+  --slate: #8B6C4E;
+  --navy: #3A2A1C;
+  --ink: #2B1D11;
+  --ink-deep: #1A110A;
+  --wax: #9C3B32;
+  --wax-deep: #7C2B25;
+  --pine: #4C6350;
+  --pine-deep: #3A4D3E;
+  --ochre: #BC8F55;
+  --ochre-deep: #916434;
+
+  /* 木桌与投影 */
+  --room: #2C1B0F;
+  --wood-dark: #24150B;
+  --shadow-warm: 24, 14, 7;
+  --shadow-blue: 24, 14, 7; /* 兼容旧引用 */
+
+  /* 字体角色 */
+  --f-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  /* 辰宇落雁體只有 5163 字（缺 没/问/书/电/毕/词/给… 等 21 字），
+     缺字统一由同为手写体的文道夏夜日记接住，避免掉进系统楷体 */
+  --f-hand: "ChenYuluoyan", "WenDaoDiary", "Kaiti SC", "KaiTi", serif;
+  --f-note: "WenDaoDiary", "ChenYuluoyan", "Kaiti SC", cursive;
+  --f-mono: "Bahnschrift", "DIN Alternate", "Arial Narrow", "Noto Sans SC", sans-serif;
+  --f-italic: "Garamond Local", "Garamond", "Georgia", serif;
+
+  /* 版心：长信封宽度（也是全页 cqw 的基准） */
+  --sheet-w: min(820px, 92vw);
+  --wall-w: min(88vw, 1180px);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.33, 0.85, 0.68, 1);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  background: #55525a;
+  color-scheme: dark light;
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+html.is-locked,
+html.is-locked body { overflow: hidden; }
+
+/* 桌面：与最后一板块「给 2027 的信」同一套灰石 / 亚麻色调 ——
+   灰底石纹（paper-tooth）+ 细颗粒（grain-fine）+ 极淡的灰粉 / 灰绿 / 酒红水彩晕，
+   奶油色的长信封仍是主角，像放在灰色石面上的旧信纸。 */
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--navy);
+  font-family: var(--f-serif);
+  font-weight: 400;
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.20) 0%, rgba(34, 28, 34, 0.20) 100%),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* 四周柔暗角（中性深灰紫，与灰石底同一色温） */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(88% 80% at 50% 36%, rgba(14, 11, 16, 0) 48%, rgba(14, 11, 16, 0.42) 100%);
+}
+
+/* 全站细颗粒（贯穿桌面与所有纸张） */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  pointer-events: none;
+  background-image: url("../img/grain.webp?v=7");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  opacity: 0.13;
+  mix-blend-mode: multiply;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+img { max-width: 100%; display: block; }
+
+::selection {
+  background: rgba(58, 42, 28, 0.88);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 1.5px solid rgba(58, 42, 28, 0.66);
+  outline-offset: 6px;
+}
+
+/* ============================================================
+   页面骨架：木桌 → 长信封 → 底部手写落款
+   ============================================================ */
+.page {
+  position: relative;
+  min-height: 100svh;
+}
+
+.desk {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 顶部留出打开的长封舌 */
+  padding-top: calc(var(--sheet-w) * 0.17 + 34px);
+  padding-bottom: clamp(30px, 4.5vw, 64px);
+}
+
+/* 深色展厅（音乐厅 / 放映厅）时降低颗粒对比 */
+html[data-hall-theme="dark"] body::after,
+html[data-hall-theme="cinema"] body::after {
+  mix-blend-mode: soft-light;
+  opacity: 0.4;
+}
+
+/* ============================================================
+   仅截图核对用的静止态（?preview）
+   ============================================================ */
+html.still *,
+html.still *::before,
+html.still *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+html.still [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* ============================================================
+   减少动态效果
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+}
+
+/* ============================================================
+   手机竖屏：底纸颗粒近一些，避免贴图被拉得过大看不见
+   ============================================================ */
+@media (max-width: 760px) {
+  body {
+    background-size: 150px 150px, auto, auto, auto, auto, 460px 460px;
+    background-position: 0 0, center, center, center, center, 0 0;
+    background-attachment: scroll;
+  }
+  body::after {
+    background-size: 150px 150px;
+    opacity: 0.16;
+  }
+}

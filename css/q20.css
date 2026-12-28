@@ -1,0 +1,745 @@
+/* ============================================================
+   q20.css — 01｜年度20问 · 纸本手账长卷
+   与首页同一套纸质语言：暖米色纸面，左上来光；
+   撕边水彩纸（torn-*.webp）、实拍胶带（tape-*.webp）、
+   回形针（clip.webp）、纸条（strip-*.webp）、星星卡片（card-note.webp）。
+   格局、字号、字体保持原样，只把“平的 / 可爱的”表面换成真实纸感。
+   ============================================================ */
+
+/* ---------------- 展厅底色：与最后一板块（给 2027 的信）同一套灰石 / 亚麻色调 ----------------
+   灰底石纹（paper-tooth）+ 细颗粒（grain-fine）+ 极淡的灰粉 / 灰绿 / 酒红水彩晕 + 四周压暗；
+   撕纸卡与胶带仍保持原来的暖纸色，在灰底上被衬得更亮。 */
+.hall.is-q20 {
+  color: #3B2F26;
+  overflow-x: hidden;
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.20) 0%, rgba(34, 28, 34, 0.20) 100%),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+
+.hall [hidden],
+.q20hall [hidden] { display: none !important; }
+
+.q20hall {
+  --q-ink: #3B2F26;
+  --q-ink-2: #4A3C31;
+  --q-slate: #97816F;
+  --q-rose: #D98D85;
+  position: relative;
+  min-height: 100%;
+  color: var(--q-ink);
+}
+/* 背景层：四周柔暗角 + 极淡的纸面揉皱（只在背景层，不压纸面） */
+.q20hall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(88% 78% at 50% 34%, rgba(14, 11, 16, 0) 46%, rgba(14, 11, 16, 0.40) 100%);
+}
+.q20hall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("../img/crumple.webp?v=7") 0 0 / 720px 720px repeat;
+  opacity: 0.09;
+  mix-blend-mode: soft-light;
+}
+
+/* ============================================================
+   二、问答长卷
+   ============================================================ */
+.q20__scroll {
+  position: relative;
+  z-index: 1;
+  padding: clamp(66px, 9vh, 104px) 0 clamp(70px, 11vh, 130px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(28px);
+  transition:
+    opacity 0.65s ease,
+    transform 0.95s var(--ease-out),
+    visibility 0s linear 0.95s;
+}
+.q20hall.is-open .q20__scroll {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.7s ease 0.06s,
+    transform 1s var(--ease-out) 0.06s,
+    visibility 0s linear 0s;
+}
+
+/* ---------------- 卷首 ---------------- */
+.q20__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px;
+  margin-bottom: clamp(46px, 6vw, 76px);
+}
+.q20__headstack {
+  position: relative;
+  width: min(548px, 86vw);
+}
+.q20__headback {
+  position: absolute;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter:
+    drop-shadow(0 1px 1px rgba(70, 48, 26, 0.26))
+    drop-shadow(0 10px 16px rgba(70, 48, 26, 0.22));
+}
+.q20__headback--b {
+  inset: 14px -18px -12px -14px;
+  background-image: url("../img/q20/torn-blush.webp");
+  transform: rotate(2.2deg);
+}
+.q20__headback--c {
+  inset: -10px 16px 10px -20px;
+  background-image: url("../img/q20/torn-blue.webp");
+  transform: rotate(-2.4deg);
+}
+.q20__headcard {
+  position: relative;
+  z-index: 2;
+  padding: clamp(38px, 5vw, 56px) clamp(34px, 5vw, 64px) clamp(58px, 6vw, 78px);
+  text-align: center;
+  background: url("../img/q20/torn-white.webp") center / 100% 100% no-repeat;
+  transform: rotate(-0.7deg);
+  filter:
+    drop-shadow(0 1px 1px rgba(70, 48, 26, 0.3))
+    drop-shadow(0 8px 12px rgba(70, 48, 26, 0.24))
+    drop-shadow(0 24px 36px rgba(70, 48, 26, 0.2));
+}
+.q20__htape {
+  position: absolute;
+  z-index: 3;
+  height: 34px;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(60, 42, 22, 0.2));
+}
+.q20__htape--l {
+  top: -17px;
+  left: 7%;
+  width: 114px;
+  transform: rotate(-5deg);
+  background-image: url("../img/q20/tape-blue.webp");
+}
+.q20__htape--r {
+  top: -15px;
+  right: 8%;
+  width: 100px;
+  height: 35px;
+  transform: rotate(4.5deg);
+  background-image: url("../img/q20/tape-pink.webp");
+}
+.q20__kicker {
+  margin: 0 0 14px;
+  font-family: var(--f-hand);
+  font-size: clamp(16px, 1.35vw, 19px);
+  letter-spacing: 0.2em;
+  color: #927761;
+}
+.q20__htitle {
+  margin: 0 0 8px;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: clamp(40px, 5.4vw, 66px);
+  line-height: 1.16;
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+  color: #3A2E25;
+}
+.q20__hmeta {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-weight: 300;
+  font-size: clamp(10.5px, 0.86vw, 12px);
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: #927761;
+}
+/* 底部压一条真实撕边纸条（原来是一道蕾丝花边） */
+.q20__hcardlace {
+  position: absolute;
+  left: 50%;
+  bottom: 13px;
+  width: clamp(170px, 36%, 208px);
+  height: 38px;
+  transform: translateX(-50%) rotate(-1.4deg);
+  background: url("../img/q20/strip-3.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(60, 42, 22, 0.24));
+  pointer-events: none;
+}
+.q20__hhint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: clamp(34px, 4.4vw, 50px) 0 0;
+  padding: 8px 32px 9px 36px;
+  font-family: var(--f-hand);
+  font-size: clamp(16px, 1.3vw, 19px);
+  letter-spacing: 0.14em;
+  color: #6c5239;
+  background: url("../img/q20/strip-5.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(60, 42, 22, 0.2));
+}
+.q20__hhint i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-right: 1.3px solid #7d6147;
+  border-bottom: 1.3px solid #7d6147;
+  transform: rotate(45deg) translateY(-3px);
+  animation: q20-bob 2.2s ease-in-out infinite;
+  opacity: 0.7;
+}
+@keyframes q20-bob {
+  0%, 100% { transform: rotate(45deg) translate(0, -3px); opacity: 0.4; }
+  50% { transform: rotate(45deg) translate(3px, 0); opacity: 0.85; }
+}
+
+/* ---------------- 题目列表 ---------------- */
+.q20__list {
+  list-style: none;
+  width: min(760px, calc(100% - 84px));
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.q {
+  position: relative;
+  width: var(--w, 100%);
+  margin-top: var(--mt, 0px);
+  margin-left: var(--xo, 0px);
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.95s ease, transform 1.05s var(--ease-out);
+}
+.q.is-r {
+  margin-left: auto;
+  margin-right: var(--xo, 0px);
+}
+.q.in { opacity: 1; transform: none; }
+
+/* 纸片：真实撕边水彩纸，边缘透明 → 用 drop-shadow 投在桌面上 */
+.q__sheet {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  background-image: var(--tex, url("../img/q20/torn-white.webp"));
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transform: rotate(var(--rot, 0deg));
+  transform-origin: 50% 14%;
+  filter:
+    drop-shadow(0 1px 1px rgba(70, 48, 26, 0.3))
+    drop-shadow(0 8px 12px rgba(70, 48, 26, 0.22))
+    drop-shadow(0 22px 32px rgba(70, 48, 26, 0.18));
+  transition: transform 0.5s var(--ease-out), filter 0.5s ease;
+}
+@media (hover: hover) {
+  .q:hover .q__sheet {
+    transform: rotate(var(--rot, 0deg)) translateY(-4px);
+    filter:
+      drop-shadow(0 2px 2px rgba(70, 48, 26, 0.3))
+      drop-shadow(0 14px 18px rgba(70, 48, 26, 0.24))
+      drop-shadow(0 32px 44px rgba(70, 48, 26, 0.2));
+  }
+}
+
+/* 纸张种类：色调取自素材本身（暖白 / 米黄 / 藕粉 / 灰绿 / 雾蓝） */
+.q--ruled { --tex: url("../img/q20/torn-white.webp");     --texb: url("../img/q20/torn-white-b.webp"); }
+.q--grid  { --tex: url("../img/q20/torn-grid.webp");      --texb: url("../img/q20/torn-grid-b.webp"); }
+.q--plain { --tex: url("../img/q20/torn-cream.webp");     --texb: url("../img/q20/torn-cream-b.webp"); }
+.q--memo  { --tex: url("../img/q20/torn-cream-p.webp");   --texb: url("../img/q20/torn-cream-pb.webp"); }
+.q--pink  { --tex: url("../img/q20/torn-blush.webp");     --texb: url("../img/q20/torn-blush-b.webp"); }
+.q--sage  { --tex: url("../img/q20/torn-sage.webp");      --texb: url("../img/q20/torn-sage-b.webp"); }
+.q--dot   { --tex: url("../img/q20/torn-dot-p.webp");     --texb: url("../img/q20/torn-dot-pb.webp"); }
+.q--polka { --tex: url("../img/q20/torn-polka.webp");     --texb: url("../img/q20/torn-polka-b.webp"); }
+.q:nth-child(2n) .q__sheet { background-image: var(--texb, var(--tex)); }
+.q--torn  { --tex: url("../img/q20/torn-cream-b.webp");   --texb: url("../img/q20/torn-cream.webp"); }
+
+/* 回形针：别在纸边（代替原来的假折痕） */
+.q--crease::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  top: -16px;
+  left: 20px;
+  width: 38px;
+  height: 68px;
+  transform: rotate(-6deg);
+  background: url("../img/q20/clip.webp") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(40, 30, 20, 0.3));
+  pointer-events: none;
+}
+#q-06::after,
+#q-13::after {
+  left: auto;
+  right: 26px;
+  transform: rotate(5deg);
+}
+
+/* 实拍胶带（撕边、半透明、带纸纹） */
+.q__tape {
+  position: absolute;
+  z-index: 4;
+  top: var(--ty, -15px);
+  left: var(--tx, 8%);
+  width: var(--tw, 94px);
+  height: var(--th, 33px);
+  transform: rotate(var(--tr, -4deg));
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(60, 42, 22, 0.22));
+  pointer-events: none;
+}
+.q__tape--pink   { background-image: url("../img/q20/tape-pink.webp"); }
+.q__tape--blue   { background-image: url("../img/q20/tape-blue.webp"); }
+.q__tape--sage   { background-image: url("../img/q20/tape-sage.webp"); }
+.q__tape--butter { background-image: url("../img/q20/tape-butter.webp"); }
+.q__tape--check  { background-image: url("../img/q20/tape-grid.webp"); }
+.q__tape--lilac  { background-image: url("../img/q20/tape-lilac.webp"); }
+
+/* 纸条：横压在纸顶的一条撕边纸条（原来是一道蕾丝带） */
+.q__lace-tape {
+  position: absolute;
+  z-index: 4;
+  top: -22px;
+  left: 50%;
+  width: 190px;
+  height: 45px;
+  margin-left: -95px;
+  transform: rotate(-1.6deg);
+  background: url("../img/q20/strip-1.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(60, 42, 22, 0.24));
+  pointer-events: none;
+}
+
+/* 纸张内容 */
+.q__in {
+  position: relative;
+  z-index: 1;
+  padding: clamp(34px, 4.6vw, 48px) clamp(26px, 4.8vw, 50px) clamp(32px, 4.8vw, 50px);
+}
+.q__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.q__no {
+  position: relative;
+  display: inline-block;
+  padding: 0 7px 0 5px;
+  font-family: var(--f-hand);
+  font-size: clamp(40px, 3.5vw, 52px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #3A2E25;
+}
+/* 荧光笔划痕：正片叠底，像墨渗进纸里 */
+.q__no::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -3px;
+  bottom: 12%;
+  height: 40%;
+  z-index: 0;
+  background: var(--hl, rgba(244, 220, 150, 0.86));
+  transform: rotate(-1.8deg);
+  clip-path: polygon(0 16%, 100% 2%, 98% 94%, 2% 86%);
+  mix-blend-mode: multiply;
+  opacity: 0.82;
+}
+.q__no span {
+  position: relative;
+  z-index: 1;
+}
+.q__meta {
+  padding-bottom: 9px;
+  font-family: var(--f-mono);
+  font-weight: 300;
+  font-size: clamp(10px, 1.4vw, 16px);
+  letter-spacing: 0.32em;
+  color: rgba(124, 98, 74, 0.72);
+  white-space: nowrap;
+}
+
+.q__q {
+  margin: clamp(10px, 1.4vw, 18px) 0 0;
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: clamp(22px, 2.28vw, 33px);
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  color: #352A22;
+  text-wrap: pretty;
+}
+.q__a {
+  margin-top: clamp(14px, 1.8vw, 22px);
+  font-family: var(--f-note);
+  font-size: clamp(21px, 1.92vw, 28px);
+  font-weight: 400;
+  line-height: 1.95;
+  letter-spacing: 0.035em;
+  color: #33281F;
+  -webkit-text-stroke: 0.35px #33281F;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.q__a p { margin: 0; }
+.q__a p + p { margin-top: 0.2em; }
+
+/* 横线纸：只在回答区域画印上去的信纸横线 */
+.q--ruled .q__a {
+  padding-bottom: 1px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.95em - 1px),
+    rgba(120, 146, 156, 0.34) calc(1.95em - 1px),
+    rgba(120, 146, 156, 0.34) 1.95em
+  );
+}
+
+/* ---------------- 卷尾 ---------------- */
+.q20__end {
+  display: flex;
+  justify-content: center;
+  padding: clamp(58px, 8vw, 96px) 24px 0;
+}
+/* 卷尾卡片直接用素材里的奶油色星星卡（带粉色胶带与金箔星星） */
+.q20__endcard {
+  --ew: min(460px, 88vw);
+  position: relative;
+  width: var(--ew);
+  aspect-ratio: 480 / 294;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(var(--ew) * 0.10) calc(var(--ew) * 0.12) calc(var(--ew) * 0.13);
+  text-align: center;
+  background: url("../img/q20/card-note.webp") center / 100% 100% no-repeat;
+  transform: rotate(1.1deg);
+  filter:
+    drop-shadow(0 1px 1px rgba(70, 48, 26, 0.28))
+    drop-shadow(0 10px 14px rgba(70, 48, 26, 0.24))
+    drop-shadow(0 26px 38px rgba(70, 48, 26, 0.2));
+}
+.q20__end-lace { display: none; }
+.q20__endno {
+  margin: 0;
+  font-family: var(--f-hand);
+  font-size: clamp(48px, 5.4vw, 64px);
+  line-height: 1;
+  color: #3A2E25;
+}
+.q20__endno i {
+  font-style: normal;
+  font-size: 0.5em;
+  color: #9a8069;
+  letter-spacing: 0.06em;
+  margin-left: 0.1em;
+}
+.q20__again {
+  display: inline-block;
+  height: 46px;
+  margin-top: clamp(16px, 2.2vw, 26px);
+  padding: 0 34px;
+  font-family: var(--f-hand);
+  font-size: clamp(14px, 1.16vw, 16px);
+  line-height: 46px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: #4b3623;
+  background: url("../img/q20/strip-4.webp") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 2px rgba(60, 42, 22, 0.24));
+  transform: rotate(-1.4deg);
+  cursor: pointer;
+  transition: transform 0.3s var(--ease-out), filter 0.3s ease;
+}
+.q20__again:hover,
+.q20__again:focus-visible {
+  transform: rotate(0deg) translateY(-2px);
+  filter: drop-shadow(0 4px 5px rgba(60, 42, 22, 0.26));
+}
+
+/* ============================================================
+   三、浮动件：返回纸签 + 右侧进度
+   ============================================================ */
+/* 返回按钮：一条带杏色胶带的撕边纸条 */
+.q20__back {
+  position: fixed;
+  top: clamp(12px, 2.2vh, 22px);
+  left: clamp(10px, 2vw, 22px);
+  z-index: 40;
+  height: 42px;
+  padding: 0 34px;
+  white-space: nowrap;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 42px;
+  letter-spacing: 0.08em;
+  color: #4b3623;
+  background: url("../img/q20/strip-5.webp") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(60, 42, 22, 0.26));
+  transform: rotate(-1.6deg);
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-out), filter 0.3s ease;
+}
+.q20__back:hover,
+.q20__back:focus-visible {
+  transform: rotate(0deg) translateY(-1px);
+  filter: drop-shadow(0 4px 5px rgba(60, 42, 22, 0.28));
+}
+
+.q20__prog {
+  position: fixed;
+  right: clamp(10px, 2vw, 26px);
+  top: 50%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.q20hall.is-open .q20__prog {
+  opacity: 1;
+  transition: opacity 0.6s ease 0.55s;
+}
+.q20__prog-no {
+  font-family: var(--f-mono);
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: #f1ebe4;
+  text-shadow: 0 1px 2px rgba(12, 10, 14, 0.5);
+}
+.q20__prog-dots {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.q20__prog-dots i {
+  display: block;
+  width: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(244, 238, 232, 0.34);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.q20__prog-dots i.past { background: rgba(244, 238, 232, 0.62); }
+.q20__prog-dots i.on {
+  width: 18px;
+  background: #e6b3b8;
+  box-shadow: 0 0 6px rgba(230, 179, 184, 0.45);
+}
+.q20__prog-total {
+  font-family: var(--f-mono);
+  font-weight: 300;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(244, 238, 232, 0.62);
+}
+
+/* ============================================================
+   四、手机竖屏
+   ============================================================ */
+@media (max-width: 760px) {
+  .q20__scroll { padding: 62px 0 72px; }
+
+  .q20__head { margin-bottom: 44px; }
+  .q20__headstack { width: 84vw; }
+  .q20__headback--b { inset: 10px -8px -9px -8px; }
+  .q20__headback--c { inset: -7px 6px 8px -9px; }
+  .q20__headcard { padding: 36px 26px 56px; }
+  .q20__htape { height: 26px; }
+  .q20__htape--l { width: 88px; left: 5%; top: -13px; }
+  .q20__htape--r { width: 78px; height: 27px; right: 6%; top: -12px; }
+  .q20__kicker { font-size: 15px; margin-bottom: 10px; }
+  .q20__htitle { font-size: clamp(36px, 11vw, 48px); letter-spacing: 0.08em; text-indent: 0.08em; }
+  .q20__hmeta { font-size: 10px; letter-spacing: 0.26em; }
+  .q20__hcardlace { height: 30px; width: 150px; bottom: 12px; }
+  .q20__hhint { margin-top: 28px; font-size: 15px; padding: 7px 26px 8px 30px; }
+
+  .q20__list {
+    width: auto;
+    margin: 0 30px 0 12px;
+  }
+  .q {
+    margin-top: calc(var(--mt, 0px) * 0.5);
+    margin-left: calc(var(--xo, 0px) * 0.5);
+  }
+  .q.is-r { margin-right: calc(var(--xo, 0px) * 0.5); }
+  .q__sheet { transform: rotate(calc(var(--rot, 0deg) * 0.6)); }
+  .q__in { padding: 30px 22px 32px; }
+  .q__no { font-size: 38px; padding: 0 6px 0 4px; }
+  .q__meta { font-size: 10px; padding-bottom: 6px; letter-spacing: 0.26em; }
+  .q__q {
+    font-size: clamp(21px, 5.5vw, 27px);
+    margin-top: 8px;
+    line-height: 1.52;
+  }
+  .q__a {
+    margin-top: 14px;
+    font-size: clamp(19px, 5.2vw, 23px);
+    line-height: 1.92;
+    letter-spacing: 0.02em;
+  }
+
+  .q__tape { width: 76px; height: 27px; top: -12px; }
+  .q__lace-tape { width: 164px; height: 39px; margin-left: -82px; top: -19px; }
+  .q--crease::after { width: 32px; height: 58px; top: -14px; left: 14px; }
+  #q-06::after, #q-13::after { left: auto; right: 16px; }
+
+  .q20__end { padding: 52px 14px 0; }
+  .q20__endcard { --ew: 88vw; padding: calc(var(--ew) * 0.10) calc(var(--ew) * 0.14) calc(var(--ew) * 0.13); }
+  .q20__endno { font-size: 46px; }
+  .q20__again {
+    height: 40px;
+    margin-top: 14px;
+    padding: 0 20px;
+    font-size: 13px;
+    line-height: 40px;
+    letter-spacing: 0.04em;
+  }
+
+  .q20__back {
+    top: 10px;
+    left: 8px;
+    height: 38px;
+    padding: 0 24px;
+    font-size: 14px;
+    line-height: 38px;
+  }
+  .q20__prog { right: 5px; gap: 8px; }
+  .q20__prog-no { font-size: 11px; }
+  .q20__prog-dots { gap: 4px; }
+  .q20__prog-dots i { width: 7px; }
+  .q20__prog-dots i.on { width: 13px; }
+  .q20__prog-total { font-size: 9px; }
+}
+
+/* ============================================================
+   四、水滴拼贴：卷首克制两枚，其余沿下方卡片外缘错落分布，不压正文
+   ============================================================ */
+.qd {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  width: var(--dw, 90px);
+  margin: 0;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transform: rotate(var(--dr, 0deg));
+  filter: drop-shadow(0 6px 8px rgba(20, 18, 24, 0.22)) drop-shadow(0 1px 1px rgba(20, 18, 24, 0.18));
+}
+.qd img { display: block; width: 100%; height: auto; }
+
+/* 卷首：标题卡左右各一枚，与纸卡留出空隙，不叠不遮字 */
+.qd-rain { --dw: 128px; left: -186px;  top: 18px; --dr: -6deg; }
+.qd-lily { --dw: 102px; right: -168px; top: 10px; --dr: 6deg; }
+
+/* 下方新增四枚：挂在原本没有水滴的题卡外侧空白，左右交替 */
+.qd-mist   { --dw: 94px; left: -112px;  top: 14px; --dr: -7deg; }  /* q-07 左 */
+.qd-window { --dw: 92px; right: -112px; top: 16px; --dr: 7deg; }   /* q-11 右 */
+.qd-glass  { --dw: 88px; left: -118px;  top: 20px; --dr: -5deg; }  /* q-14 左 */
+.qd-echo   { --dw: 88px; left: -114px;  top: 16px; --dr: -5deg; }  /* q-18 左 */
+
+/* 卡片四周：贴在自身卡片上缘外沿，不向上伸进前一张卡片的正文 */
+.qd-rose    { --dw: 82px; left: -74px;  top: 24px; --dr: -7deg; }
+.qd-sprout  { --dw: 80px; left: -72px;  top: 14px; --dr: -5deg; }
+.qd-yellow  { --dw: 78px; left: -74px;  top: 20px; --dr: 6deg; }
+.qd-blossom { --dw: 76px; right: -84px; top: 14px; --dr: 5deg; }
+.qd-petal   { --dw: 80px; left: -80px;  top: 14px; --dr: -6deg; }
+.qd-blue    { --dw: 80px; right: -82px; top: 12px; --dr: 6deg; }
+.qd-frost   { --dw: 80px; right: -74px; top: 16px; --dr: 7deg; }
+.qd-leaf    { --dw: 76px; left: -82px;  top: 20px; --dr: -8deg; }
+.qd-bubbles { --dw: 72px; right: -74px; top: 18px; --dr: 6deg; }
+
+/* 卷尾：星星卡两侧 */
+.qd-snow    { --dw: 104px; left: -112px;  top: 16px; --dr: -5deg; }
+.qd-perfect { --dw: 98px; right: -104px; top: 24px;  --dr: 5deg; }
+
+/* 手机：卷首两枚收小置于标题卡上缘外侧；水滴一律贴在自身卡片边沿，不压正文 */
+@media (max-width: 760px) {
+  .qd { filter: drop-shadow(0 3px 5px rgba(20, 18, 24, 0.20)); }
+  .qd-rain   { --dw: 34px; left: -10px;  top: -56px; --dr: -8deg; }
+  .qd-lily   { --dw: 34px; right: -10px; top: -56px; --dr: 8deg; }
+  .qd-mist   { --dw: 34px; left: -26px;  top: 14px;  --dr: -8deg; }
+  .qd-window { --dw: 34px; right: -26px; top: 16px;  --dr: 8deg; }
+  .qd-glass  { --dw: 34px; left: -26px;  top: 14px;  --dr: -6deg; }
+  .qd-echo   { display: none; }
+  .qd-rose    { --dw: 34px; left: -26px;  top: 14px; --dr: -8deg; }
+  .qd-sprout  { --dw: 34px; left: -26px;  top: 14px; --dr: -6deg; }
+  .qd-yellow  { --dw: 34px; left: -26px;  top: 14px; --dr: 6deg; }
+  .qd-blossom { --dw: 34px; right: -26px; top: 14px; --dr: 6deg; }
+  .qd-petal   { --dw: 34px; left: -26px;  top: 14px; --dr: -6deg; }
+  .qd-blue    { --dw: 34px; right: -26px; top: 14px; --dr: 6deg; }
+  .qd-frost   { --dw: 34px; right: -26px; top: 14px; --dr: 7deg; }
+  .qd-leaf    { --dw: 34px; left: -26px;  top: 14px; --dr: -6deg; }
+  .qd-bubbles { --dw: 34px; right: -26px; top: 14px; --dr: 6deg; }
+  .qd-snow    { --dw: 42px; left: -28px;  top: 14px; --dr: -6deg; }
+  .qd-perfect { display: none; }
+}
+
+/* ============================================================
+   五、预览直出（?preview&hall=q20&open=1）：整页铺平便于长截图
+   ============================================================ */
+html.is-q20-flat .page { display: none; }
+html.is-q20-flat .hall.is-q20 {
+  position: static;
+  inset: auto;
+  height: auto;
+  overflow: visible;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+html.is-q20-flat .q20__scroll {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+html.is-q20-flat .q20__back,
+html.is-q20-flat .q20__prog { display: none; }
+
+html.is-q20-flat .scene-shade { display: none; }
+html.is-q20-flat { background: #E3D8C4; }
