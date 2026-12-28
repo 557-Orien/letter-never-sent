@@ -1,0 +1,1774 @@
+/* ============================================================
+   films.css — 06｜电影 · 放映厅
+   整体气质：朦胧胶片、失焦柔光、低饱和复古暗调（米灰 / 浅蓝 / 灰褐 · 莫兰迪色系）；
+   首屏：雾里的老式胶片放映机，把一朵失焦的白色百合投在胶片画格上；
+   向下：海报收藏墙（虚化百合与漏光笼罩的墙面）→ 票根纪念 → 侧边门离场。
+   海报 / 票根 / 交互结构沿用，仅更换氛围与配色。
+   ============================================================ */
+
+.hall.is-films {
+  background: #14181b;
+  color: rgba(236, 230, 216, 0.62);
+  overflow: hidden;
+}
+
+.filmshall {
+  --fx-bg: #14181b;
+  --fx-slate: #262c30;
+  --fx-slate2: #1b2023;
+  --fx-mist: #c9c1b2;
+  --fx-blue: #a3b6c0;
+  --fx-brown: #75695d;
+  --fx-light: #f3ead8;
+  --fx-dim: rgba(236, 230, 216, 0.62);
+  --fx-faint: rgba(236, 230, 216, 0.34);
+  --fx-line: rgba(236, 230, 216, 0.12);
+  --fx-paper: #e7dfd0;
+  --fx-paper2: #d4cab6;
+  --fx-ink: #26231e;
+  --fx-ink2: #4c463c;
+  --fx-rule: rgba(38, 35, 30, 0.2);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--fx-dim);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.filmshall [hidden] { display: none !important; }
+.filmshall button { -webkit-tap-highlight-color: transparent; }
+
+.films__scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(226, 218, 200, 0.2) transparent;
+  background: #15191c;
+}
+.films__scroll::-webkit-scrollbar { width: 8px; }
+.films__scroll::-webkit-scrollbar-thumb {
+  background: rgba(226, 218, 200, 0.2);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* 顶栏：回到桌面 */
+.films__back {
+  position: fixed;
+  top: clamp(12px, 2.2vh, 22px);
+  left: clamp(10px, 2vw, 22px);
+  z-index: 70;
+  padding: 9px 16px 8px;
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(12px, 0.9vw, 13.5px);
+  letter-spacing: 0.16em;
+  color: rgba(238, 232, 218, 0.82);
+  background:
+    url("../img/films/art/frost.webp") 0 0 / 300px 300px repeat,
+    linear-gradient(155deg, rgba(232, 228, 216, 0.16), rgba(232, 228, 216, 0.05));
+  background-blend-mode: soft-light, normal;
+  border: 1px solid rgba(236, 230, 216, 0.26);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.22), 0 10px 26px -18px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(11px) saturate(1.06);
+  backdrop-filter: blur(11px) saturate(1.06);
+  transition: opacity 0.8s ease 0.5s, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.filmshall.is-in .films__back { opacity: 1; }
+.films__back:hover,
+.films__back:focus-visible {
+  color: rgba(250, 244, 232, 0.98);
+  background-color: rgba(232, 228, 216, 0.12);
+  border-color: rgba(236, 230, 216, 0.52);
+}
+
+/* 滚动自然显现：缓慢、有实体感、不夸张 */
+.filmshall [data-rv] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.filmshall [data-rv].in { opacity: 1; transform: none; }
+/* 带旋转/3D 的元素只做透明度显现，避免覆盖自身 transform */
+.filmshall [data-rvo] { opacity: 0; transition: opacity 1.2s ease; }
+.filmshall [data-rvo].in { opacity: 1; }
+
+/* ============================================================
+   A. 序幕：朦胧胶片 · 老式放映机 · 失焦百合
+   ============================================================ */
+.fscreen {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(58px, 7.6vh, 84px) 3vw clamp(30px, 5vh, 52px);
+  overflow: hidden;
+  isolation: isolate;
+  background: #191d20;
+}
+
+/* 空气中的雾、漏光、光斑与胶片颗粒 */
+.fscreen__atmo { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.fscreen__atmo::before {
+  content: "";
+  position: absolute; inset: -4%;
+  background: url("../img/films/art/hero-haze.webp") center / cover no-repeat;
+  animation: fHaze 28s ease-in-out infinite alternate;
+}
+.fscreen__leak { position: absolute; pointer-events: none; mix-blend-mode: screen; }
+.fscreen__leak--a {
+  inset: -10% -10% 34% 28%;
+  background: radial-gradient(46% 52% at 82% 16%, rgba(150, 182, 198, 0.32) 0%, rgba(150, 182, 198, 0) 72%);
+  animation: fLeakA 13s ease-in-out infinite alternate;
+}
+.fscreen__leak--b {
+  inset: 38% 38% -14% -10%;
+  background: radial-gradient(46% 50% at 12% 88%, rgba(208, 186, 152, 0.26) 0%, rgba(208, 186, 152, 0) 74%);
+  animation: fLeakB 17s ease-in-out infinite alternate;
+}
+.fscreen__leak--c {
+  inset: -12%;
+  background: linear-gradient(116deg, rgba(0, 0, 0, 0) 50%, rgba(196, 206, 200, 0.09) 61%, rgba(158, 186, 200, 0.13) 68%, rgba(0, 0, 0, 0) 78%);
+  animation: fLeakC 21s ease-in-out infinite alternate;
+}
+.fscreen__bokeh {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 62% 26%, rgba(226, 214, 190, 0.15) 0 14px, rgba(226, 214, 190, 0) 15px),
+    radial-gradient(circle at 70% 40%, rgba(170, 196, 208, 0.14) 0 26px, rgba(170, 196, 208, 0) 27px),
+    radial-gradient(circle at 58% 52%, rgba(226, 214, 190, 0.11) 0 9px, rgba(226, 214, 190, 0) 10px),
+    radial-gradient(circle at 78% 58%, rgba(170, 196, 208, 0.11) 0 34px, rgba(170, 196, 208, 0) 35px),
+    radial-gradient(circle at 48% 18%, rgba(226, 214, 190, 0.13) 0 7px, rgba(226, 214, 190, 0) 8px),
+    radial-gradient(circle at 24% 30%, rgba(190, 200, 200, 0.11) 0 18px, rgba(190, 200, 200, 0) 19px);
+  filter: blur(1.2px);
+  animation: fBokeh 19s ease-in-out infinite alternate;
+}
+.fscreen__grain {
+  position: absolute; inset: 0;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat,
+    url("../img/films/art/frost.webp") 0 0 / 380px 380px repeat;
+  opacity: 0.66;
+  mix-blend-mode: soft-light;
+}
+.fscreen__vig {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(118% 96% at 50% 46%, rgba(10, 12, 14, 0) 48%, rgba(8, 10, 12, 0.52) 100%),
+    linear-gradient(180deg, rgba(8, 10, 12, 0.34) 0%, rgba(8, 10, 12, 0) 26%, rgba(8, 10, 12, 0) 72%, rgba(7, 9, 10, 0.48) 100%);
+}
+
+/* 顶部铭牌：花体复古衬线 */
+.fscreen__head { position: relative; z-index: 4; text-align: center; margin: 0 0 clamp(6px, 1.4vh, 16px); }
+.fscreen__script {
+  position: absolute; left: 50%; top: 46%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  font-family: var(--f-italic); font-style: italic; font-weight: 400;
+  font-size: clamp(76px, 10.5vw, 160px); line-height: 0.9; letter-spacing: 0.01em;
+  color: rgba(232, 226, 210, 0.09);
+  white-space: nowrap; pointer-events: none;
+  mix-blend-mode: screen; z-index: -1;
+}
+.fscreen__no {
+  display: block;
+  font-family: var(--f-italic); font-style: italic; font-weight: 400;
+  font-size: clamp(12px, 1vw, 14px); line-height: 1.4; letter-spacing: 0.4em;
+  color: rgba(214, 208, 194, 0.62);
+}
+.fscreen__title {
+  margin: 10px 0 0;
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: clamp(24px, 2.7vw, 40px);
+  letter-spacing: 0.34em; padding-left: 0.34em;
+  color: rgba(246, 240, 228, 0.93);
+  text-shadow: 0 0 30px rgba(236, 226, 204, 0.26), 0 2px 16px rgba(6, 8, 10, 0.5);
+}
+.fscreen__orn { display: block; width: min(168px, 34vw); height: 9px; margin: 12px auto 10px; position: relative; }
+.fscreen__orn::before, .fscreen__orn::after {
+  content: ""; position: absolute; top: 50%; width: calc(50% - 12px); height: 1px;
+  background: linear-gradient(90deg, rgba(226, 218, 200, 0), rgba(226, 218, 200, 0.5));
+}
+.fscreen__orn::before { left: 0; }
+.fscreen__orn::after { right: 0; transform: scaleX(-1); }
+.fscreen__orn {
+  background: radial-gradient(circle at 50% 50%, rgba(232, 224, 206, 0.78) 0 1.6px, rgba(232, 224, 206, 0) 2.8px);
+}
+.fscreen__sub {
+  margin: 0;
+  font-family: var(--f-italic); font-style: italic; font-weight: 400;
+  font-size: clamp(10px, 0.84vw, 12.5px); line-height: 1.4; letter-spacing: 0.34em;
+  color: rgba(206, 204, 194, 0.46);
+}
+
+/* 场景：左侧投出的百合影 · 右侧老式放映机 · 中间一道雾里的光束 */
+.fscreen__scene {
+  position: relative; z-index: 3;
+  width: min(94vw, 1240px, calc(52svh * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+
+.fscreen__beam {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: conic-gradient(from 250deg at 65.2% 73.5%,
+    rgba(247, 236, 214, 0) 0deg,
+    rgba(246, 236, 214, 0.16) 6deg,
+    rgba(242, 232, 210, 0.46) 16deg,
+    rgba(232, 224, 206, 0.52) 26deg,
+    rgba(216, 214, 202, 0.34) 38deg,
+    rgba(192, 204, 208, 0.14) 48deg,
+    rgba(192, 204, 208, 0) 58deg);
+  filter: blur(20px);
+  mix-blend-mode: screen;
+  opacity: 0.92;
+  -webkit-mask-image: radial-gradient(64% 100% at 65.2% 73.5%, #000 0%, rgba(0, 0, 0, 0.95) 38%, rgba(0, 0, 0, 0.58) 72%, rgba(0, 0, 0, 0) 100%);
+  mask-image: radial-gradient(64% 100% at 65.2% 73.5%, #000 0%, rgba(0, 0, 0, 0.95) 38%, rgba(0, 0, 0, 0.58) 72%, rgba(0, 0, 0, 0) 100%);
+  animation: fBeam 7.2s ease-in-out infinite;
+}
+.fscreen__beam::after {
+  content: ""; position: absolute; inset: 0;
+  background: conic-gradient(from 260deg at 65.2% 73.5%,
+    rgba(252, 244, 226, 0) 0deg,
+    rgba(252, 244, 226, 0.38) 8deg,
+    rgba(252, 244, 226, 0.46) 18deg,
+    rgba(252, 244, 226, 0.18) 28deg,
+    rgba(252, 244, 226, 0) 38deg);
+  filter: blur(8px);
+  mix-blend-mode: screen;
+  animation: fBeamCore 5.6s ease-in-out infinite;
+}
+
+/* 投出的画面：边缘羽化、没有锐利轮廓 */
+.fscreen__film {
+  position: absolute; left: 1.5%; top: 5%; width: 53%; aspect-ratio: 4 / 3; z-index: 2;
+  transform: perspective(1500px) rotateY(5deg) rotate(-0.8deg);
+  transform-origin: 20% 50%;
+  filter: drop-shadow(0 24px 60px rgba(4, 6, 8, 0.5));
+}
+.fscreen__film-in {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 26px;
+  -webkit-mask-image: radial-gradient(56% 58% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.88) 56%, rgba(0, 0, 0, 0.55) 72%, rgba(0, 0, 0, 0.2) 88%, rgba(0, 0, 0, 0) 100%);
+  mask-image: radial-gradient(56% 58% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.88) 56%, rgba(0, 0, 0, 0.55) 72%, rgba(0, 0, 0, 0.2) 88%, rgba(0, 0, 0, 0) 100%);
+  background: radial-gradient(78% 72% at 50% 48%, rgba(214, 212, 200, 0.20) 0%, rgba(156, 168, 172, 0.11) 48%, rgba(60, 72, 80, 0.02) 78%, rgba(40, 50, 56, 0) 100%);
+  animation: fWeave 9s steps(1) infinite;
+}
+/* 磨砂玻璃：霜纹 + 极薄的乳白雾面（不能盖住花瓣的明暗层次） */
+.fscreen__film-in::before {
+  content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  background:
+    linear-gradient(160deg, rgba(226, 224, 214, 0.05) 0%, rgba(196, 202, 202, 0.028) 46%, rgba(160, 172, 178, 0.018) 100%),
+    url("../img/films/art/frost.webp") 0 0 / 300px 300px repeat;
+  background-blend-mode: normal, soft-light;
+  opacity: 0.52;
+}
+/* 磨砂玻璃的柔光高光与内缘（只留很淡的一层，不描出画格轮廓） */
+.fscreen__film-in::after {
+  content: ""; position: absolute; inset: 0; z-index: 7; pointer-events: none;
+  border-radius: 26px;
+  background:
+    linear-gradient(118deg, rgba(255, 252, 244, 0.085) 0%, rgba(255, 252, 244, 0.02) 22%, rgba(255, 252, 244, 0) 46%),
+    radial-gradient(120% 90% at 50% 50%, rgba(255, 255, 255, 0) 60%, rgba(228, 230, 222, 0.055) 90%, rgba(228, 230, 222, 0.09) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(242, 238, 228, 0.05),
+    inset 0 1px 0 rgba(255, 252, 244, 0.12),
+    inset 0 -1px 0 rgba(255, 252, 244, 0.03);
+}
+.fscreen__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0.94; }
+.fscreen__lilywrap { position: absolute; inset: 0; display: block; }
+.fscreen__lily {
+  position: absolute; left: 50%; top: 50%; width: 64%; height: auto;
+  pointer-events: none;
+}
+.fscreen__lily--halo {
+  transform: translate(-50%, -50%) rotate(-9deg) scale(1.12);
+  filter: blur(26px) saturate(0.8) brightness(1);
+  opacity: 0.34; mix-blend-mode: screen;
+  animation: fLilyHalo 11s ease-in-out infinite;
+}
+.fscreen__lily--main {
+  transform: translate(-50%, -50%) rotate(-9deg);
+  filter: blur(0.9px) saturate(0.95) brightness(0.97) drop-shadow(0 0 22px rgba(240, 232, 210, 0.24)) drop-shadow(0 14px 34px rgba(8, 12, 14, 0.42));
+  opacity: 0.97;
+  animation: fLilyMain 11s ease-in-out infinite;
+}
+.fscreen__halo {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(56% 50% at 50% 48%, rgba(238, 232, 216, 0.08) 0%, rgba(196, 206, 206, 0.03) 46%, rgba(196, 206, 206, 0) 74%);
+  mix-blend-mode: normal;
+  animation: fBreath 8.5s ease-in-out infinite;
+}
+.fscreen__sprocket {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: 0.42; mix-blend-mode: soft-light;
+  filter: blur(0.8px);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(236, 230, 214, 0.55) 0 1.1%, rgba(236, 230, 214, 0) 1.1% 3.2%),
+    repeating-linear-gradient(90deg, rgba(236, 230, 214, 0.55) 0 1.1%, rgba(236, 230, 214, 0) 1.1% 3.2%);
+  background-size: 100% 3.2%, 100% 3.2%;
+  background-position: 0 8%, 0 92%;
+  background-repeat: no-repeat;
+}
+.fscreen__scratch {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: 0.34; mix-blend-mode: screen;
+  filter: blur(0.35px);
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 22.6%, rgba(240, 236, 222, 0.55) 22.75%, rgba(0, 0, 0, 0) 22.95%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 67.1%, rgba(240, 236, 222, 0.4) 67.2%, rgba(0, 0, 0, 0) 67.42%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 41.4%, rgba(240, 236, 222, 0.32) 41.48%, rgba(0, 0, 0, 0) 41.6%);
+  animation: fScratch 6.4s steps(1) infinite;
+}
+.fscreen__flick {
+  position: absolute; inset: 0; pointer-events: none;
+  background: #07090b; opacity: 0;
+  animation: fFlick 5.6s steps(1) infinite;
+}
+
+/* 老式胶片放映机 */
+.fproj {
+  position: absolute; right: 0.5%; bottom: 0; width: 44%; z-index: 4; pointer-events: none;
+  filter: drop-shadow(0 18px 34px rgba(4, 6, 8, 0.55));
+  animation: fProj 9s ease-in-out infinite;
+}
+.fproj__svg { display: block; width: 100%; height: auto; overflow: visible; filter: blur(0.3px); }
+.fproj__spin { transform-origin: 0 0; }
+.fproj__spin--a { transform: translate(238px, 126px); animation: fpSpinA 32s linear infinite; }
+.fproj__spin--b { transform: translate(470px, 112px); animation: fpSpinB 16s linear infinite; }
+.fproj__glow { mix-blend-mode: screen; transform-origin: 150px 330px; animation: fProjGlow 5.2s ease-in-out infinite; }
+@keyframes fpSpinA { from { transform: translate(238px, 126px) rotate(0deg); } to { transform: translate(238px, 126px) rotate(360deg); } }
+@keyframes fpSpinB { from { transform: translate(470px, 112px) rotate(0deg); } to { transform: translate(470px, 112px) rotate(360deg); } }
+@keyframes fProjGlow { 0%, 100% { opacity: 0.78; } 30% { opacity: 0.95; } 55% { opacity: 0.7; } 78% { opacity: 0.9; } }
+@keyframes fProj { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -3px, 0) rotate(-0.25deg); } }
+
+/* 光束里的浮尘 */
+.fscreen__dust { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.fscreen__dust i {
+  position: absolute; left: var(--dx); top: var(--dy);
+  width: var(--ds); height: var(--ds);
+  border-radius: 50%; background: #f2e8d2; opacity: var(--do);
+  box-shadow: 0 0 6px 1px rgba(242, 232, 210, 0.35);
+  animation: fMote var(--dt) linear var(--dl) infinite;
+}
+@keyframes fMote {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  16% { opacity: var(--do); }
+  78% { opacity: var(--do); }
+  100% { transform: translate3d(var(--mx), var(--my), 0); opacity: 0; }
+}
+
+@keyframes fHaze { from { transform: scale(1); } to { transform: scale(1.045); } }
+@keyframes fLeakA { from { opacity: 0.62; transform: translate3d(0, 0, 0) scale(1); } to { opacity: 0.95; transform: translate3d(-1.4%, 1%, 0) scale(1.04); } }
+@keyframes fLeakB { from { opacity: 0.6; transform: translate3d(0, 0, 0); } to { opacity: 0.92; transform: translate3d(1.6%, -1.2%, 0); } }
+@keyframes fLeakC { from { opacity: 0.5; transform: translate3d(-1.5%, 0, 0); } to { opacity: 0.9; transform: translate3d(1.5%, 0.8%, 0); } }
+@keyframes fBokeh { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(1.2%, -1.6%, 0); } }
+@keyframes fBeam { 0%, 100% { opacity: 0.84; } 42% { opacity: 0.94; } 66% { opacity: 0.8; } }
+@keyframes fBeamCore { 0%, 100% { opacity: 0.8; } 36% { opacity: 1; } 62% { opacity: 0.72; } }
+@keyframes fBreath { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
+@keyframes fLilyMain {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-9deg); }
+  50% { transform: translate(-49.4%, -51.2%) rotate(-7.4deg); }
+}
+@keyframes fLilyHalo {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-9deg) scale(1.12); opacity: 0.5; }
+  50% { transform: translate(-49%, -51.4%) rotate(-7.2deg) scale(1.17); opacity: 0.66; }
+}
+@keyframes fWeave {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(0.6px, -0.5px, 0); }
+  30% { transform: translate3d(-0.5px, 0.4px, 0); }
+  48% { transform: translate3d(0.4px, 0.5px, 0); }
+  61% { transform: translate3d(-0.7px, -0.3px, 0); }
+  77% { transform: translate3d(0.5px, 0.2px, 0); }
+  90% { transform: translate3d(-0.3px, 0.4px, 0); }
+}
+@keyframes fScratch {
+  0%, 100% { opacity: 0.34; transform: translate3d(0, 0, 0); }
+  12% { opacity: 0.16; transform: translate3d(0.6%, 0, 0); }
+  18% { opacity: 0.42; transform: translate3d(-0.4%, 0, 0); }
+  31% { opacity: 0.2; transform: translate3d(0.2%, 0, 0); }
+  44% { opacity: 0.46; transform: translate3d(-0.7%, 0, 0); }
+  57% { opacity: 0.22; transform: translate3d(0.5%, 0, 0); }
+  73% { opacity: 0.4; transform: translate3d(-0.2%, 0, 0); }
+  88% { opacity: 0.2; transform: translate3d(0.3%, 0, 0); }
+}
+@keyframes fFlick {
+  0%, 100% { opacity: 0; }
+  7% { opacity: 0.06; }
+  9% { opacity: 0; }
+  23% { opacity: 0.1; }
+  25% { opacity: 0; }
+  31% { opacity: 0.04; }
+  33% { opacity: 0; }
+  52% { opacity: 0.07; }
+  54% { opacity: 0; }
+  67% { opacity: 0.05; }
+  69% { opacity: 0; }
+  81% { opacity: 0.09; }
+  83% { opacity: 0; }
+}
+
+.fscreen__scroll {
+  position: relative; z-index: 5;
+  margin: clamp(12px, 2.4vh, 26px) 0 0; text-align: center;
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: clamp(11px, 0.82vw, 12.5px); letter-spacing: 0.24em;
+  color: rgba(224, 218, 204, 0.46);
+}
+.fscreen__scroll i {
+  display: block; width: 1px; height: 24px; margin: 10px auto 0;
+  background: linear-gradient(180deg, rgba(232, 224, 206, 0.55), rgba(232, 224, 206, 0));
+  animation: fScroll 2.8s ease-in-out infinite;
+}
+@keyframes fScroll { 0%, 100% { transform: scaleY(0.55); opacity: 0.5; } 50% { transform: scaleY(1); opacity: 1; } }
+
+/* ============================================================
+   B. 海报收藏墙 + 侧边胶片目录
+   ============================================================ */
+.fposters {
+  position: relative;
+  padding: clamp(80px, 12vh, 150px) clamp(18px, 4.2vw, 70px) clamp(90px, 14vh, 170px);
+  background:
+    url("../img/films/art/wall-haze.webp") center / cover no-repeat,
+    #1f2427;
+  border-top: 1px solid rgba(236, 230, 216, 0.08);
+}
+.fposters::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat,
+    url("../img/films/art/frost.webp") 0 0 / 360px 360px repeat;
+  opacity: 0.6;
+  mix-blend-mode: soft-light;
+}
+.fposters::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(11, 14, 16, 0.44) 0%, rgba(11, 14, 16, 0) 16%, rgba(11, 14, 16, 0) 86%, rgba(11, 14, 16, 0.46) 100%);
+}
+.fposters > * { position: relative; z-index: 1; }
+.fposters__head { max-width: 900px; margin: 0 auto clamp(34px, 6vh, 68px); text-align: center; }
+.fposters__k {
+  display: block; font: italic 400 clamp(12px, 0.95vw, 14px)/1.5 var(--f-italic);
+  letter-spacing: 0.26em; color: rgba(226, 218, 200, 0.58);
+}
+.fposters__body {
+  display: flex; align-items: flex-start;
+  gap: clamp(16px, 3vw, 46px);
+  max-width: 1180px; margin: 0 auto;
+}
+
+/* 胶片式纵向目录：两侧齿孔、缩略格、克制选中态，不遮挡主区 */
+.fstrip {
+  flex: 0 0 clamp(58px, 6vw, 76px);
+  position: sticky; top: clamp(70px, 10vh, 110px);
+  padding: 12px 0;
+  background:
+    url("../img/films/art/frost.webp") 0 0 / 320px 320px repeat,
+    linear-gradient(180deg, rgba(32, 38, 42, 0.58), rgba(20, 25, 28, 0.7));
+  background-blend-mode: soft-light, normal;
+  border-left: 1px solid rgba(236, 230, 216, 0.14);
+  border-right: 1px solid rgba(236, 230, 216, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.14), 0 18px 40px -24px #000;
+  -webkit-backdrop-filter: blur(12px) saturate(1.05);
+  backdrop-filter: blur(12px) saturate(1.05);
+}
+.fstrip::before, .fstrip::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 7px;
+  background: repeating-linear-gradient(180deg,
+      rgba(226, 218, 200, 0.32) 0 5px, rgba(226, 218, 200, 0) 5px 15px,
+      rgba(226, 218, 200, 0.32) 15px 20px, rgba(226, 218, 200, 0) 20px 30px);
+  opacity: 0.5;
+}
+.fstrip::before { left: 2px; }
+.fstrip::after { right: 2px; }
+.fcell {
+  position: relative; display: block; width: calc(100% - 20px);
+  margin: 0 10px 9px; padding: 0;
+  background: none; border: 0; cursor: pointer;
+}
+.fcell:last-child { margin-bottom: 0; }
+.fcell__win {
+  position: relative; display: block; width: 100%; aspect-ratio: 2 / 3;
+  background: #1a2023;
+  box-shadow: inset 0 0 0 1px rgba(226, 218, 200, 0.08);
+  overflow: hidden;
+  transition: box-shadow 0.5s ease, opacity 0.5s ease;
+}
+.fcell__win::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(150deg, rgba(226, 218, 200, 0.05), rgba(226, 218, 200, 0) 46%);
+}
+.fcell__thumb { position: absolute; inset: 0; background-size: cover; background-position: center; filter: saturate(0.55) brightness(0.78); }
+.fcell__n {
+  display: block; margin-top: 3px;
+  font: 300 9px/1.3 var(--f-mono); letter-spacing: 0.16em; text-align: center;
+  color: rgba(226, 218, 200, 0.34);
+  transition: color 0.4s ease;
+}
+.fcell.on .fcell__win { box-shadow: inset 0 0 0 1px rgba(236, 228, 210, 0.62), 0 0 12px -2px rgba(226, 218, 200, 0.24); }
+.fcell.on .fcell__n { color: rgba(240, 234, 220, 0.9); }
+.fcell:hover .fcell__win, .fcell:focus-visible .fcell__win { box-shadow: inset 0 0 0 1px rgba(226, 218, 200, 0.36); }
+
+/* 海报墙：错落、非网格，以墙宽为 cqw 基准等比缩放 */
+.fwall {
+  position: relative; flex: 1 1 auto; min-width: 0;
+  aspect-ratio: 1 / 0.94;
+  container-type: inline-size;
+  perspective: 1700px;
+  transform-style: preserve-3d;
+}
+.fwall::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(80% 60% at 50% 42%, rgba(226, 218, 200, 0.03), rgba(226, 218, 200, 0) 76%);
+}
+
+/* 单张海报：3D 翻转体 */
+.fposter {
+  position: absolute;
+  left: var(--dx, 0cqw); top: var(--dy, 0cqw); width: var(--dw, 20cqw);
+  aspect-ratio: 2 / 3;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  transform: rotate(var(--rot, 0deg));
+  perspective: 1500px;
+  z-index: 2;
+  transition: z-index 0s;
+}
+.fposter.is-lift { z-index: 12; }
+.fposter.is-flipped { z-index: 40; }
+/* 注意：这里不能加 filter / opacity / overflow 等分组属性，
+   否则会把 preserve-3d 压平，翻转就只看到正面的镜像 */
+.fposter__in {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.2, 0.72, 0.2, 1);
+}
+.fposter.is-lift .fposter__in {
+  transform: translate3d(0, -6px, 46px) scale(1.025);
+}
+.fposter.is-flipped .fposter__in {
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 56px) scale(var(--zs, 1)) rotateY(180deg);
+}
+.fposter__face {
+  position: absolute; inset: 0; overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+
+/* 正面：正式发行原版海报位（待补），点击前不出现任何文字/标题/卡片 */
+.fposter__face--front {
+  background:
+    linear-gradient(152deg, rgba(226, 218, 200, 0.055), rgba(226, 218, 200, 0) 48%),
+    repeating-linear-gradient(90deg, rgba(226, 218, 200, 0.016) 0 1px, rgba(0, 0, 0, 0) 1px 7px),
+    #262d31;
+  box-shadow: inset 0 0 0 1px rgba(226, 218, 200, 0.17), inset 0 0 40px rgba(0, 0, 0, 0.5),
+    0 14px 24px -8px rgba(0, 0, 0, 0.72);
+}
+.fposter__face--front::before {
+  content: ""; position: absolute; inset: 7%;
+  border: 1px solid rgba(226, 218, 200, 0.11);
+}
+.fposter__face--front::after {
+  content: "海报待补";
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  text-align: center; font-family: var(--f-serif); font-weight: 300;
+  font-size: 1.05cqw; letter-spacing: 0.3em;
+  color: rgba(236, 230, 216, 0.34);
+}
+.fposter__front-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.62) contrast(0.94) brightness(0.88); }
+.fposter.has-poster .fposter__face--front::before,
+.fposter.has-poster .fposter__face--front::after { display: none; }
+
+/* 背面：纸张质感（纤维颗粒明暗、边缘厚度、柔和阴影） */
+.fposter__face--back {
+  transform: rotateY(180deg);
+  color: var(--fx-ink);
+  background:
+    linear-gradient(105deg, rgba(90, 74, 54, 0.14) 0%, rgba(90, 74, 54, 0) 9%, rgba(255, 252, 244, 0) 82%, rgba(90, 74, 54, 0.09) 100%),
+    linear-gradient(160deg, var(--fx-paper) 0%, #e3dbc9 58%, var(--fx-paper2) 100%);
+  background-image:
+    linear-gradient(105deg, rgba(90, 74, 54, 0.14) 0%, rgba(90, 74, 54, 0) 9%, rgba(255, 252, 244, 0) 82%, rgba(90, 74, 54, 0.09) 100%),
+    linear-gradient(160deg, var(--fx-paper) 0%, #e3dbc9 58%, var(--fx-paper2) 100%),
+    url("../img/paper-bg.webp?v=7");
+  background-size: auto, auto, 260px 260px;
+  box-shadow:
+    inset 2px 0 0 rgba(120, 100, 74, 0.34),
+    inset 5px 0 6px -4px rgba(60, 44, 28, 0.4),
+    inset -1px 0 0 rgba(255, 252, 244, 0.5),
+    0 0 0 1px rgba(60, 44, 28, 0.22),
+    0 30px 54px -16px rgba(0, 0, 0, 0.8);
+  font-size: calc(var(--pw, 200px) * 0.052);
+}
+.fposter__face--back::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: url("../img/grain.webp?v=7");
+  background-size: 110px 110px; opacity: 0.32; mix-blend-mode: multiply;
+}
+.fposter__face--back::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4%;
+  background: linear-gradient(90deg, rgba(60, 44, 28, 0.24), rgba(60, 44, 28, 0));
+  pointer-events: none;
+}
+.fback__in {
+  position: absolute; inset: 0; z-index: 2;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(60, 44, 28, 0.3) transparent;
+  padding: 0.95em 1.05em 1.05em 1.3em;
+  text-align: left;
+}
+.fback__in::-webkit-scrollbar { width: 3px; }
+.fback__in::-webkit-scrollbar-thumb { background: rgba(60, 44, 28, 0.3); }
+.fback__run {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding-bottom: 0.55em; border-bottom: 1px solid var(--fx-rule);
+  font: 300 0.58em/1.4 var(--f-mono); letter-spacing: 0.18em;
+  color: rgba(36, 31, 24, 0.5);
+}
+.fback__film {
+  margin: 1em 0 0.2em;
+  font-family: var(--f-serif); font-weight: 500;
+  font-size: 0.86em; letter-spacing: 0.16em; color: var(--fx-ink2);
+}
+.fback__meta {
+  margin: 0 0 0.42em;
+  font: 300 0.55em/1.6 var(--f-mono); letter-spacing: 0.08em;
+  color: rgba(36, 31, 24, 0.5);
+}
+.fback__desc {
+  margin: 0 0 1.15em;
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: 0.62em; line-height: 1.65; letter-spacing: 0.04em;
+  color: rgba(36, 31, 24, 0.62);
+}
+.fback__qas { display: flex; flex-direction: column; gap: 1.05em; }
+.fqa__q {
+  margin: 0 0 0.34em;
+  font-family: var(--f-note); font-weight: 400;
+  font-size: 1.28em; line-height: 1.44; letter-spacing: 0.03em;
+  color: var(--fx-ink);
+}
+.fqa__q b {
+  display: block; margin-bottom: 0.26em;
+  font: 300 0.48em/1 var(--f-mono); letter-spacing: 0.22em;
+  color: rgba(36, 31, 24, 0.42);
+}
+.fqa__a {
+  margin: 0;
+  font-family: var(--f-note); font-weight: 400;
+  font-size: 0.98em; line-height: 1.72; letter-spacing: 0.02em;
+  color: var(--fx-ink2);
+  white-space: pre-line;
+}
+.fqa__a--quote { font-size: 0.9em; line-height: 1.82; }
+.fqa__a--todo { font-family: var(--f-mono); font-weight: 300; font-size: 0.72em; letter-spacing: 0.2em; color: rgba(36, 31, 24, 0.4); }
+.fback__foot {
+  margin-top: 0.95em; padding-top: 0.7em; border-top: 1px solid var(--fx-rule);
+  display: flex; justify-content: space-between;
+  font: 300 0.55em/1.4 var(--f-mono); letter-spacing: 0.2em;
+  color: rgba(36, 31, 24, 0.42);
+}
+.fback__tip { margin: 0.5em 0 0; font: 300 0.55em/1.5 var(--f-mono); letter-spacing: 0.1em; color: rgba(36, 31, 24, 0.4); }
+
+/* 贴在问答下面的剧照：胶片画幅，微倾，可轻点放大 */
+.fback__stills {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.85em;
+  margin-top: 1.15em;
+}
+.fbstill {
+  position: relative; width: var(--bw, 100%); margin: 0;
+  transform: rotate(var(--bro, 0deg));
+  padding: 0.34em 0; background: #16120e;
+  box-shadow: 0 0.5em 1.3em -0.5em rgba(36, 26, 14, 0.55);
+  cursor: zoom-in;
+}
+.fbstill:nth-child(even) { align-self: flex-end; }
+.fbstill::before, .fbstill::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 0.32em;
+  background: repeating-linear-gradient(90deg,
+      rgba(238, 228, 208, 0.42) 0 0.22em, rgba(238, 228, 208, 0) 0.22em 0.66em,
+      rgba(238, 228, 208, 0.42) 0.66em 0.88em, rgba(238, 228, 208, 0) 0.88em 1.32em);
+  opacity: 0.6;
+}
+.fbstill::before { top: 1px; }
+.fbstill::after { bottom: 1px; }
+.fbstill__win {
+  display: block; width: 100%; aspect-ratio: var(--bar, 16/9);
+  overflow: hidden; background: #0e0b09;
+  box-shadow: inset 0 0 0 1px rgba(255, 244, 224, 0.08);
+}
+.fbstill__win img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: saturate(0.82) brightness(0.96);
+  transition: transform 0.8s cubic-bezier(0.2, 0.72, 0.2, 1);
+}
+.fbstill:hover .fbstill__win img { transform: scale(1.035); }
+
+.fposters__cue {
+  margin: clamp(36px, 6vh, 64px) 0 0; text-align: center;
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: clamp(11px, 0.85vw, 13px); letter-spacing: 0.24em;
+  color: rgba(226, 218, 200, 0.52);
+  transition: opacity 0.6s ease;
+}
+.filmshall.is-flipping .fposters__cue { opacity: 0; }
+
+/* 剧照放大查看 */
+.fviewer {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; padding: 5vw;
+  background: rgba(12, 15, 17, 0.95);
+  opacity: 0; transition: opacity 0.3s ease;
+  cursor: zoom-out;
+}
+.fviewer.is-on { opacity: 1; }
+.fviewer__frame {
+  position: relative; display: block; max-width: min(92vw, 1120px);
+  padding: 10px 0; background: #171c1f;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.7);
+}
+.fviewer__frame::before, .fviewer__frame::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 7px;
+  background: repeating-linear-gradient(90deg,
+      rgba(226, 218, 200, 0.3) 0 6px, rgba(226, 218, 200, 0) 6px 18px,
+      rgba(226, 218, 200, 0.3) 18px 24px, rgba(226, 218, 200, 0) 24px 36px);
+  opacity: 0.45;
+}
+.fviewer__frame::before { top: 1px; }
+.fviewer__frame::after { bottom: 1px; }
+.fviewer__frame img {
+  display: block; max-width: 100%; max-height: 78svh; width: auto; height: auto;
+  object-fit: contain;
+}
+.fviewer__cap {
+  max-width: min(92vw, 900px); margin: 0; text-align: center;
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: clamp(11px, 1vw, 14px); line-height: 1.85; letter-spacing: 0.07em;
+  color: rgba(236, 230, 216, 0.76);
+}
+.fviewer__tip {
+  font: 300 11px/1.5 var(--f-mono); letter-spacing: 0.24em;
+  color: rgba(216, 210, 196, 0.4);
+}
+
+/* 胶卷条补充海报的资料卡：导演 / 年份 / 一句简短介绍 */
+.finfo {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 6vw;
+  background: rgba(12, 15, 17, 0.94);
+  opacity: 0; transition: opacity 0.3s ease;
+  cursor: zoom-out;
+}
+.finfo.is-on { opacity: 1; }
+.finfo__card {
+  display: flex; align-items: stretch; gap: clamp(18px, 3vw, 38px);
+  width: min(92vw, 680px); padding: clamp(18px, 2.6vw, 30px);
+  background:
+    url("../img/films/art/frost.webp") 0 0 / 320px 320px repeat,
+    linear-gradient(150deg, rgba(42, 50, 55, 0.78), rgba(20, 25, 28, 0.84));
+  background-blend-mode: soft-light, normal;
+  border: 1px solid rgba(236, 230, 216, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.16), 0 24px 64px rgba(0, 0, 0, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(1.05);
+  backdrop-filter: blur(14px) saturate(1.05);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+.finfo__poster {
+  flex: 0 0 clamp(96px, 22vw, 150px); aspect-ratio: 2 / 2.85;
+  background-size: cover; background-position: center;
+  filter: saturate(0.72) brightness(0.92);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.finfo__txt { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.finfo__k {
+  font: 300 10px/1.4 var(--f-mono); letter-spacing: 0.28em;
+  color: rgba(214, 208, 194, 0.42);
+}
+.finfo__name {
+  margin: 0.6em 0 0.25em;
+  font-family: var(--f-serif); font-weight: 500;
+  font-size: clamp(18px, 2.2vw, 26px); letter-spacing: 0.12em;
+  color: #f2ecdf;
+}
+.finfo__meta {
+  margin: 0 0 1.1em;
+  font: 300 clamp(11px, 1vw, 13px)/1.6 var(--f-mono); letter-spacing: 0.1em;
+  color: rgba(232, 226, 212, 0.58);
+}
+.finfo__desc {
+  margin: 0;
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: clamp(13px, 1.1vw, 15px); line-height: 2; letter-spacing: 0.05em;
+  color: rgba(236, 230, 216, 0.84);
+}
+.finfo__tip {
+  font: 300 11px/1.5 var(--f-mono); letter-spacing: 0.24em;
+  color: rgba(216, 210, 196, 0.4);
+}
+
+/* ============================================================
+   D. 票根纪念 + 侧边门
+   ============================================================ */
+.fend {
+  position: relative;
+  min-height: 92svh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: clamp(90px, 14vh, 160px) clamp(24px, 6vw, 90px);
+  background:
+    url("../img/films/art/end-haze.webp") center / cover no-repeat,
+    #1c2124;
+  border-top: 1px solid rgba(236, 230, 216, 0.07);
+  overflow: hidden;
+}
+.fend::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat,
+    url("../img/films/art/frost.webp") 0 0 / 360px 360px repeat;
+  opacity: 0.6;
+  mix-blend-mode: soft-light;
+}
+.fend::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(11, 14, 16, 0.46) 0%, rgba(11, 14, 16, 0.06) 16%, rgba(11, 14, 16, 0.06) 84%, rgba(11, 14, 16, 0.48) 100%);
+}
+.fend__inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+
+/* 独立电影票根：不含放映时间 / 座位号 / 票价 */
+.fticket {
+  position: relative;
+  display: flex; align-items: stretch;
+  width: min(520px, 84vw);
+  min-height: clamp(180px, 24vw, 230px);
+  color: var(--fx-ink);
+  background:
+    linear-gradient(160deg, #efe8d8, #e0d7c2 76%, #d5cab4);
+  background-image:
+    linear-gradient(160deg, #efe8d8, #e0d7c2 76%, #d5cab4),
+    url("../img/paper-bg.webp?v=7");
+  background-size: auto, 240px 240px;
+  box-shadow: 0 24px 54px -24px #000, 0 0 0 1px rgba(255, 244, 224, 0.12);
+  transform: rotate(-1.4deg);
+}
+.fticket::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: url("../img/grain.webp?v=7");
+  background-size: 130px 130px; opacity: 0.3; mix-blend-mode: multiply;
+}
+.fticket__perf {
+  position: absolute; left: 0; right: 0; height: 7px;
+  background: repeating-linear-gradient(90deg, rgba(255, 244, 224, 0) 0 6px, rgba(7, 5, 4, 0.9) 6px 12px);
+}
+.fticket__perf--t { top: -3px; }
+.fticket__perf--b { bottom: -3px; }
+.fticket__main {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  padding: 26px clamp(20px, 3vw, 38px);
+}
+.fticket__k {
+  font: 300 clamp(9px, 0.76vw, 11px)/1.4 var(--f-mono);
+  letter-spacing: 0.3em; color: rgba(36, 31, 24, 0.52);
+}
+.fticket__t {
+  margin: 14px 0 10px;
+  font-family: var(--f-serif); font-weight: 500;
+  font-size: clamp(24px, 2.6vw, 36px); letter-spacing: 0.16em;
+  color: var(--fx-ink);
+}
+.fticket__s {
+  font: 300 clamp(9px, 0.76vw, 11px)/1.4 var(--f-mono);
+  letter-spacing: 0.28em; color: rgba(36, 31, 24, 0.5);
+}
+.fticket__stub {
+  flex: 0 0 clamp(66px, 9vw, 92px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  border-left: 1px dashed rgba(36, 31, 24, 0.34);
+  writing-mode: vertical-rl;
+  color: rgba(36, 31, 24, 0.66);
+}
+.fticket__stub i {
+  font: 300 clamp(11px, 1vw, 14px)/1 var(--f-mono);
+  letter-spacing: 0.24em; font-style: normal;
+}
+.fticket__stub i:first-child { font-size: clamp(22px, 2.2vw, 30px); letter-spacing: 0.1em; writing-mode: horizontal-tb; }
+
+.fend__lyric {
+  max-width: 30em; margin: clamp(38px, 6vh, 64px) 0 0;
+  text-align: center;
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: clamp(14px, 1.25vw, 18px); line-height: 2.1; letter-spacing: 0.1em;
+  color: rgba(232, 226, 212, 0.68);
+}
+
+/* 侧边门：离开进入 07 影像志 · 长图日记 */
+.fdoor {
+  position: absolute; right: clamp(16px, 4vw, 64px); top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 0; border: 0; background: none; cursor: pointer;
+}
+.fdoor__frame {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: clamp(58px, 6vw, 78px); height: clamp(150px, 22vh, 210px);
+  background:
+    url("../img/films/art/frost.webp") 0 0 / 300px 300px repeat,
+    linear-gradient(180deg, rgba(34, 40, 44, 0.6), rgba(16, 20, 23, 0.74));
+  background-blend-mode: soft-light, normal;
+  border: 1px solid rgba(236, 230, 216, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.2), inset 0 0 24px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
+  backdrop-filter: blur(10px) saturate(1.05);
+  transition: border-color 0.5s ease, box-shadow 0.5s ease, transform 0.5s var(--ease-out);
+}
+.fdoor__glow {
+  position: absolute; inset: 6px;
+  background: radial-gradient(70% 40% at 50% 0%, rgba(226, 218, 200, 0.12), rgba(226, 218, 200, 0) 80%);
+  opacity: 0.5; transition: opacity 0.5s ease;
+}
+.fdoor__t {
+  writing-mode: vertical-rl;
+  font-family: var(--f-serif); font-weight: 300;
+  font-size: clamp(11px, 0.9vw, 13px); letter-spacing: 0.34em;
+  color: rgba(236, 230, 216, 0.72);
+}
+.fdoor__ar { margin-top: 14px; font: 300 15px/1 var(--f-mono); color: rgba(236, 230, 216, 0.56); }
+.fdoor__sign {
+  font: 300 10px/1 var(--f-mono); letter-spacing: 0.24em;
+  color: rgba(214, 208, 194, 0.36);
+}
+.fdoor:hover .fdoor__frame, .fdoor:focus-visible .fdoor__frame {
+  border-color: rgba(226, 218, 200, 0.52);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.56), 0 0 28px -8px rgba(226, 218, 200, 0.26);
+  transform: translateX(-3px);
+}
+.fdoor:hover .fdoor__glow { opacity: 1; }
+
+/* ============================================================
+   手机端：保留整体结构与自由错落，缩小海报，胶片目录改为横向不遮挡
+   ============================================================ */
+@media (max-width: 760px) {
+  .fscreen { padding: 60px 4vw 26px; }
+  .fscreen__head { margin-bottom: 4px; }
+  .fscreen__script { font-size: clamp(72px, 24vw, 108px); top: 40%; }
+  .fscreen__no { font-size: 11px; letter-spacing: 0.32em; }
+  .fscreen__title { font-size: 23px; letter-spacing: 0.24em; padding-left: 0.24em; margin-top: 8px; }
+  .fscreen__orn { width: 132px; margin: 9px auto 7px; }
+  .fscreen__sub { font-size: 9.5px; letter-spacing: 0.26em; }
+  .fscreen__scene { width: min(94vw, 430px, calc(55svh * 0.95)); aspect-ratio: 1 / 1.04; }
+  .fscreen__beam {
+    filter: blur(13px);
+    background: conic-gradient(from 244deg at 58.8% 81.1%,
+      rgba(247, 236, 214, 0) 0deg,
+      rgba(246, 236, 214, 0.16) 6deg,
+      rgba(242, 232, 210, 0.42) 18deg,
+      rgba(232, 224, 206, 0.46) 36deg,
+      rgba(216, 214, 202, 0.3) 54deg,
+      rgba(192, 204, 208, 0.12) 70deg,
+      rgba(192, 204, 208, 0) 84deg);
+    -webkit-mask-image: radial-gradient(68% 104% at 58.8% 81.1%, #000 0%, rgba(0, 0, 0, 0.95) 36%, rgba(0, 0, 0, 0.58) 70%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(68% 104% at 58.8% 81.1%, #000 0%, rgba(0, 0, 0, 0.95) 36%, rgba(0, 0, 0, 0.58) 70%, rgba(0, 0, 0, 0) 100%);
+  }
+  .fscreen__beam::after {
+    filter: blur(6px);
+    background: conic-gradient(from 256deg at 58.8% 81.1%,
+      rgba(252, 244, 226, 0) 0deg,
+      rgba(252, 244, 226, 0.36) 12deg,
+      rgba(252, 244, 226, 0.42) 28deg,
+      rgba(252, 244, 226, 0.16) 44deg,
+      rgba(252, 244, 226, 0) 58deg);
+  }
+  .fscreen__film { left: 0; top: 2%; width: 86%; transform: none; transform-origin: 50% 50%; }
+  .fscreen__lily { width: 70%; }
+  .fscreen__lily--main { filter: blur(0.6px) saturate(0.95) brightness(0.98) drop-shadow(0 0 14px rgba(240, 232, 210, 0.2)) drop-shadow(0 10px 22px rgba(8, 12, 14, 0.4)); }
+  .fproj { right: -4%; bottom: 0; width: 58%; }
+  .fscreen__dust i:nth-child(n+6) { display: none; }
+  .fscreen__scroll { margin-top: 12px; font-size: 10.5px; letter-spacing: 0.16em; }
+  .fscreen__scroll i { height: 18px; margin-top: 8px; }
+
+  .fposters { padding: 70px 12px 90px; }
+  .fposters__head { margin-bottom: 26px; }
+  .fposters__body { flex-direction: column; gap: 22px; }
+  .fstrip {
+    position: relative; top: 0; flex: none; width: 100%;
+    display: flex; gap: 6px; padding: 10px 12px;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    border: 1px solid rgba(226, 218, 200, 0.12);
+  }
+  .fstrip::before, .fstrip::after {
+    top: auto; bottom: auto; left: 0; right: 0; width: auto; height: 6px;
+    background: repeating-linear-gradient(90deg,
+        rgba(226, 218, 200, 0.32) 0 5px, rgba(226, 218, 200, 0) 5px 15px,
+        rgba(226, 218, 200, 0.32) 15px 20px, rgba(226, 218, 200, 0) 20px 30px);
+  }
+  .fstrip::before { top: 1px; }
+  .fstrip::after { bottom: 1px; }
+  .fcell { flex: 0 0 40px; width: 40px; margin: 0; }
+  .fcell__win { aspect-ratio: 2 / 3; }
+  .fcell__n { margin-top: 2px; font-size: 8px; }
+
+  .fwall { width: 100%; flex: none; aspect-ratio: 1 / 2.38; }
+  .fposter { left: var(--mx, 0cqw); top: var(--my, 0cqw); width: var(--mw, 40cqw); }
+  .fposter__face--front::after { font-size: 2.7cqw; letter-spacing: 0.22em; }
+
+  .finfo__card { flex-direction: column; align-items: center; text-align: center; }
+  .finfo__poster { flex: none; width: 108px; }
+  .finfo__txt { align-items: center; }
+
+  .fend { min-height: auto; padding: 92px 20px 110px; }
+  .fdoor {
+    position: relative; right: auto; top: auto; transform: none;
+    flex-direction: row; margin-top: 56px;
+  }
+  .fdoor__frame { width: 130px; height: 50px; flex-direction: row; gap: 12px; }
+  .fdoor__t { writing-mode: horizontal-tb; letter-spacing: 0.2em; }
+  .fdoor__ar { margin-top: 0; }
+  .fdoor__sign { font-size: 9px; }
+  .fend__lyric { font-size: 13.5px; line-height: 2; }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .fscreen { padding: 50px 4vw 20px; }
+  .fscreen__scene { width: min(92vw, 380px, calc(50svh * 0.95)); }
+  .fscreen__script { font-size: 68px; }
+  .fscreen__title { font-size: 21px; }
+  .fscreen__orn { margin: 7px auto 6px; }
+}
+
+@media (max-width: 380px) {
+  .fwall { aspect-ratio: 1 / 2.42; }
+}
+
+/* 冻结态（?preview 截图核对） */
+.filmshall.is-still, .filmshall.is-still *,
+.filmshall.is-still *::before, .filmshall.is-still *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+.filmshall.is-still [data-rv] { opacity: 1 !important; transform: none !important; }
+.filmshall.is-still [data-rvo] { opacity: 1 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .filmshall *, .filmshall *::before, .filmshall *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .filmshall [data-rv] { opacity: 1; transform: none; }
+  .filmshall [data-rvo] { opacity: 1; }
+}
+
+/* ============================================================
+   2026-12-28 重做：复古拼贴风 · 百合主视觉
+   与首页 / 书籍统一在「灰石 + 奶油旧纸 + 手作剪贴」里：
+   首屏 = 奶油旧纸卡上的三朵百合（蓝底插画卡 / 真实白百合 / 粉百合贴纸）+ 旧铜色放映机；
+   海报墙与票根段同一套灰石、纸签、纸胶带与墨线；不再用深蓝雾面玻璃。
+   ============================================================ */
+.hall.is-films { background: #55525a; color: #2c2320; }
+
+.filmshall {
+  --fx-bg: #6f6c70;
+  --fx-slate: #6f6c70;
+  --fx-slate2: #5f5c63;
+  --fx-mist: #f4ebdc;
+  --fx-blue: #5a76aa;
+  --fx-brown: #7c5b52;
+  --fx-light: #fbf5e9;
+  --fx-dim: rgba(44, 35, 32, 0.82);
+  --fx-faint: rgba(44, 35, 32, 0.52);
+  --fx-line: rgba(44, 35, 32, 0.2);
+  --fx-paper: #f6eedf;
+  --fx-paper2: #e3d6bf;
+  --fx-ink: #2c2320;
+  --fx-ink2: #5a4a41;
+  --fx-rule: rgba(44, 35, 32, 0.22);
+  color: #2c2320;
+}
+.films__scroll {
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.20), rgba(34, 28, 34, 0.20)),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  scrollbar-color: rgba(246, 238, 226, 0.4) transparent;
+}
+.films__scroll::-webkit-scrollbar-thumb { background: rgba(246, 238, 226, 0.38); }
+
+/* 回到桌面：与全站同款白纸切签 */
+.films__back {
+  padding: 9px 18px 8px 16px;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: clamp(15px, 1.2vw, 17px);
+  letter-spacing: 0.1em;
+  color: #241f1e;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #fbfaf5 0%, #f0ece1 100%);
+  border: 1px solid rgba(20, 20, 20, 0.62);
+  border-radius: 5px 3px 4px 2px;
+  box-shadow:
+    inset 0 0 0 2px #faf8f2,
+    inset 0 0 0 3px rgba(20, 20, 20, 0.24),
+    3px 3px 0 rgba(124, 36, 28, 0.2),
+    0 5px 10px -5px rgba(20, 20, 20, 0.45);
+  transform: rotate(-1.3deg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: opacity 0.8s ease 0.5s, transform 0.4s var(--ease-out), box-shadow 0.3s ease, background 0.3s ease;
+}
+.films__back:hover,
+.films__back:focus-visible {
+  color: #241f1e;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #ffffff 0%, #f7f4ec 100%);
+  border-color: rgba(20, 20, 20, 0.66);
+  transform: rotate(0deg) translateY(-1px);
+  box-shadow:
+    inset 0 0 0 2px #fcfaf6,
+    inset 0 0 0 3px rgba(20, 20, 20, 0.26),
+    3px 4px 0 rgba(124, 36, 28, 0.24),
+    0 9px 15px -6px rgba(20, 20, 20, 0.55);
+}
+.films__back:focus-visible { outline: 1.5px dashed rgba(124, 36, 28, 0.8); outline-offset: 3px; }
+
+/* ---------------- 首屏：灰石上的奶油纸拼贴 ---------------- */
+.fscreen {
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.20), rgba(34, 28, 34, 0.20)),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  padding: clamp(54px, 7vh, 76px) 3vw clamp(24px, 4vh, 40px);
+}
+.fscreen__atmo { z-index: 1; }
+.fscreen__atmo::before,
+.fscreen__leak,
+.fscreen__bokeh,
+.fscreen__beam,
+.fscreen__dust { display: none !important; }
+.fscreen__grain {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat,
+    url("../img/zine/paper-tooth.webp") 0 0 / 560px 560px repeat;
+  opacity: 0.34;
+  mix-blend-mode: soft-light;
+}
+.fscreen__vig {
+  background:
+    radial-gradient(112% 94% at 50% 46%, rgba(14, 11, 16, 0) 48%, rgba(14, 11, 16, 0.42) 100%);
+}
+
+.fscreen__head { z-index: 5; margin-bottom: clamp(6px, 1.2vh, 12px); }
+.fscreen__script {
+  top: 48%;
+  color: rgba(247, 236, 222, 0.11);
+  font-size: clamp(84px, 11vw, 170px);
+  mix-blend-mode: normal;
+}
+.fscreen__no {
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-size: clamp(10px, 0.86vw, 12px);
+  letter-spacing: 0.34em;
+  color: rgba(246, 238, 226, 0.72);
+}
+.fscreen__title {
+  margin-top: 8px;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: clamp(30px, 3.4vw, 48px);
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+  color: #f8f0e4;
+  text-shadow:
+    0.024em 0.016em 0 rgba(164, 98, 112, 0.82),
+    0 8px 22px rgba(10, 8, 12, 0.55);
+}
+.fscreen__orn {
+  background: radial-gradient(circle at 50% 50%, rgba(244, 232, 220, 0.88) 0 2px, rgba(244, 232, 220, 0) 3.2px);
+}
+.fscreen__orn::before,
+.fscreen__orn::after { background: linear-gradient(90deg, rgba(240, 228, 214, 0), rgba(240, 228, 214, 0.58)); }
+.fscreen__sub {
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-size: clamp(9.5px, 0.78vw, 11.5px);
+  letter-spacing: 0.3em;
+  color: rgba(244, 234, 222, 0.6);
+}
+
+.fscreen__scene {
+  width: min(94vw, 1160px, calc(58svh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  margin-top: clamp(4px, 1vh, 12px);
+}
+
+/* 主纸卡：奶油旧纸 + 撕边 + 纸纹 */
+.fscreen__film {
+  left: 3%;
+  top: 2%;
+  width: 94%;
+  height: 92%;
+  aspect-ratio: auto;
+  z-index: 2;
+  transform: rotate(-1.1deg);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 16px 20px rgba(12, 10, 14, 0.42));
+}
+.fscreen__film-in {
+  inset: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 190px 190px repeat,
+    radial-gradient(120% 80% at 18% 0%, rgba(255, 252, 244, 0.92) 0%, rgba(255, 252, 244, 0) 60%),
+    linear-gradient(172deg, #f9f2e5 0%, #efe5d2 58%, #e1d4bd 100%);
+  clip-path: polygon(0.8% 2%, 12% 0.6%, 27% 1.8%, 44% 0.3%, 63% 1.4%, 81% 0.4%, 99.2% 1.8%, 99.8% 16%, 98.7% 34%, 99.7% 54%, 98.8% 74%, 99.6% 94%, 86% 99.2%, 68% 97.8%, 49% 99.4%, 31% 98%, 14% 99.4%, 0.6% 97.6%, 1.4% 80%, 0.2% 60%, 1.2% 40%, 0.4% 20%);
+  box-shadow:
+    inset 0 0 0 1px rgba(60, 44, 34, 0.16),
+    4px 6px 0 rgba(20, 16, 20, 0.3),
+    0 18px 30px -14px rgba(12, 8, 12, 0.6);
+  animation: none;
+}
+.fscreen__film-in::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 190px 190px repeat,
+    radial-gradient(120% 100% at 50% 42%, rgba(255, 250, 240, 0) 50%, rgba(112, 86, 62, 0.16) 100%);
+  background-blend-mode: multiply, normal;
+  opacity: 0.5;
+}
+.fscreen__film-in::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  border-radius: 0;
+  background: linear-gradient(118deg, rgba(255, 252, 244, 0.18) 0%, rgba(255, 252, 244, 0) 34%);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.5);
+}
+.fscreen__canvas { display: none !important; }
+
+/* 三朵百合：蓝底插画卡（主） / 真实白百合（主） / 粉百合贴纸 */
+.fcoll {
+  position: absolute;
+  margin: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.fcoll img { display: block; width: 100%; height: auto; }
+
+.fcoll--art {
+  left: 4.5%;
+  top: 8%;
+  width: 40%;
+  padding: 7px 7px 10px;
+  background: #fcf8ee;
+  box-shadow:
+    0 0 0 1px rgba(44, 32, 28, 0.26),
+    5px 7px 0 rgba(30, 22, 20, 0.24),
+    0 12px 18px -8px rgba(12, 8, 12, 0.5);
+  transform: rotate(-4deg);
+  z-index: 3;
+}
+.fcoll--art::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  width: 74px;
+  height: 25px;
+  margin-left: -37px;
+  background: url("../img/q20/tape-lilac.webp") center / 100% 100% no-repeat;
+  filter: saturate(0.6) brightness(0.98);
+  transform: rotate(-5deg);
+  z-index: 4;
+}
+.fcoll--art img { aspect-ratio: 1; object-fit: cover; filter: saturate(0.94) contrast(1.02); }
+
+.fcoll--photo {
+  right: 4%;
+  top: 12%;
+  width: 37%;
+  transform: rotate(5deg);
+  z-index: 4;
+  filter:
+    drop-shadow(2px 0 0 #f8f1e4) drop-shadow(-2px 0 0 #f8f1e4)
+    drop-shadow(0 2px 0 #f8f1e4) drop-shadow(0 -2px 0 #f8f1e4)
+    drop-shadow(4px 6px 4px rgba(24, 18, 20, 0.36));
+}
+
+.fcoll--pink {
+  left: 7%;
+  bottom: 7%;
+  width: 22%;
+  transform: rotate(-8deg);
+  z-index: 5;
+  filter:
+    drop-shadow(1.5px 0 0 #f8f1e4) drop-shadow(-1.5px 0 0 #f8f1e4)
+    drop-shadow(0 1.5px 0 #f8f1e4) drop-shadow(0 -1.5px 0 #f8f1e4)
+    drop-shadow(3px 5px 3px rgba(24, 18, 20, 0.36));
+}
+
+.fcoll__tape {
+  position: absolute;
+  z-index: 8;
+  display: block;
+  background: center / 100% 100% no-repeat;
+  filter: saturate(0.62) brightness(0.98);
+  opacity: 0.92;
+  pointer-events: none;
+}
+.fcoll__tape--a {
+  right: 26%;
+  top: 7%;
+  width: 68px;
+  height: 24px;
+  background-image: url("../img/q20/tape-pink.webp");
+  transform: rotate(11deg);
+}
+.fcoll__tape--b {
+  left: 34%;
+  bottom: 5%;
+  width: 62px;
+  height: 22px;
+  background-image: url("../img/q20/tape-butter.webp");
+  transform: rotate(-8deg);
+}
+.fcoll__tape--c {
+  right: 5%;
+  bottom: 30%;
+  width: 52px;
+  height: 20px;
+  background-image: url("../img/q20/tape-sage.webp");
+  transform: rotate(38deg);
+}
+.fcoll__stamp {
+  position: absolute;
+  right: 7%;
+  top: 5%;
+  z-index: 8;
+  width: 46px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed rgba(139, 58, 70, 0.85);
+  border-radius: 2px;
+  background: rgba(252, 246, 234, 0.6);
+  color: #8a3d47;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  transform: rotate(6deg);
+}
+.fcoll__cap {
+  position: absolute;
+  right: 6%;
+  bottom: 37%;
+  z-index: 8;
+  font-family: var(--f-italic);
+  font-style: italic;
+  font-size: clamp(13px, 1.25vw, 18px);
+  letter-spacing: 0.04em;
+  color: #7d5360;
+  transform: rotate(-3.5deg);
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7);
+}
+.fcoll__cap::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: 3px;
+  background: linear-gradient(90deg, rgba(125, 83, 96, 0.6), rgba(125, 83, 96, 0));
+}
+
+/* 老式放映机：做旧成棕墨版画，从纸卡右下探出来 */
+.fproj {
+  right: -1%;
+  bottom: -8%;
+  width: 27%;
+  z-index: 5;
+  filter:
+    sepia(0.55) saturate(0.72) contrast(1.06) brightness(1.08)
+    drop-shadow(3px 4px 0 rgba(20, 16, 20, 0.3))
+    drop-shadow(0 14px 18px rgba(10, 8, 12, 0.45));
+}
+.fproj__svg { filter: none; }
+.fscreen__scroll {
+  z-index: 5;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.2vw, 18px);
+  letter-spacing: 0.16em;
+  color: rgba(250, 243, 232, 0.9);
+  text-shadow: 0 1px 4px rgba(10, 8, 12, 0.65);
+}
+.fscreen__scroll i { background: linear-gradient(180deg, rgba(250, 243, 232, 0.75), rgba(250, 243, 232, 0)); }
+
+/* ---------------- 海报墙：灰石底 + 纸签标题 + 纸胶带百合 ---------------- */
+.fposters {
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.20), rgba(34, 28, 34, 0.20)),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  border-top: none;
+  overflow: hidden;
+  padding: clamp(66px, 10vh, 118px) clamp(16px, 4.2vw, 66px) clamp(78px, 11vh, 132px);
+}
+.fposters::before {
+  background:
+    url("../img/zine/paper-tooth.webp") 0 0 / 560px 560px repeat,
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat;
+  opacity: 0.24;
+  mix-blend-mode: soft-light;
+}
+.fposters::after {
+  background: radial-gradient(116% 96% at 50% 46%, rgba(14, 11, 16, 0) 50%, rgba(14, 11, 16, 0.36) 100%);
+}
+.fdeco {
+  position: absolute;
+  margin: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.fdeco img { display: block; width: 100%; height: auto; }
+.fdeco--art {
+  left: 2.6vw;
+  top: 54px;
+  width: clamp(108px, 11.5vw, 166px);
+  padding: 6px;
+  background: #fcf8ee;
+  box-shadow: 0 0 0 1px rgba(44, 32, 28, 0.24), 4px 6px 0 rgba(20, 16, 20, 0.24), 0 10px 16px -8px rgba(12, 8, 12, 0.5);
+  transform: rotate(-7deg);
+}
+.fdeco--art img { aspect-ratio: 1; object-fit: cover; filter: saturate(0.92) contrast(1.02); }
+.fdeco--photo {
+  right: 2.4vw;
+  top: 76px;
+  width: clamp(112px, 12vw, 176px);
+  transform: rotate(6deg);
+  filter:
+    drop-shadow(2px 0 0 #f8f1e4) drop-shadow(-2px 0 0 #f8f1e4)
+    drop-shadow(0 2px 0 #f8f1e4) drop-shadow(0 -2px 0 #f8f1e4)
+    drop-shadow(4px 6px 4px rgba(24, 18, 20, 0.36));
+}
+.fdeco--pink {
+  right: 4vw;
+  bottom: 36px;
+  width: clamp(82px, 7vw, 112px);
+  transform: rotate(-6deg);
+  filter:
+    drop-shadow(1.5px 0 0 #f8f1e4) drop-shadow(-1.5px 0 0 #f8f1e4)
+    drop-shadow(0 1.5px 0 #f8f1e4) drop-shadow(0 -1.5px 0 #f8f1e4)
+    drop-shadow(3px 5px 3px rgba(24, 18, 20, 0.36));
+}
+
+.fposters__head { position: relative; z-index: 2; margin-bottom: clamp(30px, 5vh, 54px); }
+.fposters__k {
+  display: inline-block;
+  padding: 9px 24px 8px;
+  font-family: var(--f-hand);
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  color: #2c2320;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 180px 180px,
+    linear-gradient(178deg, #fbf6ea 0%, #eee4d0 100%);
+  border: 1px solid rgba(40, 32, 34, 0.62);
+  border-radius: 4px 2px 5px 3px;
+  box-shadow:
+    inset 0 0 0 2px #faf6ee,
+    inset 0 0 0 3px rgba(40, 32, 34, 0.2),
+    3px 3px 0 rgba(139, 58, 70, 0.26),
+    0 6px 12px -6px rgba(12, 8, 12, 0.5);
+  transform: rotate(-1.4deg);
+}
+
+/* 胶片目录：奶油纸胶片条 + 墨色齿孔 */
+.fstrip {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 180px 180px repeat,
+    linear-gradient(180deg, #f7efe1 0%, #eadfcb 100%);
+  border-left: 1px solid rgba(40, 32, 34, 0.6);
+  border-right: 1px solid rgba(40, 32, 34, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    3px 4px 0 rgba(20, 16, 20, 0.28),
+    0 14px 22px -14px rgba(12, 8, 12, 0.5);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.fstrip::before, .fstrip::after {
+  background: repeating-linear-gradient(180deg,
+      rgba(40, 32, 34, 0.62) 0 5px, rgba(40, 32, 34, 0) 5px 15px,
+      rgba(40, 32, 34, 0.62) 15px 20px, rgba(40, 32, 34, 0) 20px 30px);
+  opacity: 0.55;
+}
+.fcell__win {
+  background: #e7dcc8;
+  box-shadow: inset 0 0 0 1px rgba(40, 32, 34, 0.55), 2px 2px 0 rgba(20, 16, 20, 0.22);
+}
+.fcell__win::after { background: linear-gradient(150deg, rgba(255, 250, 238, 0.25), rgba(255, 250, 238, 0) 50%); }
+.fcell__thumb { filter: saturate(0.72) sepia(0.12) contrast(0.96) brightness(1.02); }
+.fcell__n { color: rgba(44, 35, 32, 0.56); }
+.fcell.on .fcell__win { box-shadow: inset 0 0 0 2px #8a3d47, 2px 2px 0 rgba(20, 16, 20, 0.28); }
+.fcell.on .fcell__n { color: #8a3d47; }
+.fcell:hover .fcell__win,
+.fcell:focus-visible .fcell__win { box-shadow: inset 0 0 0 1.5px rgba(138, 61, 71, 0.72), 2px 2px 0 rgba(20, 16, 20, 0.26); }
+
+/* 海报：奶油纸卡正面（墨线边 + 平涂影） */
+.fposter__face--front {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 160px 160px repeat,
+    linear-gradient(152deg, #fbf6ea 0%, #efe4d0 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(38, 30, 28, 0.72),
+    4px 5px 0 rgba(20, 16, 20, 0.32),
+    0 16px 22px -10px rgba(12, 8, 12, 0.5);
+}
+.fposter__face--front::before { inset: 6%; border: 1px solid rgba(44, 35, 32, 0.26); }
+.fposter__face--front::after {
+  content: "海报待补";
+  color: rgba(44, 35, 32, 0.46);
+  font-family: var(--f-hand);
+  letter-spacing: 0.24em;
+}
+.fposter__front-img { filter: saturate(0.8) sepia(0.08) contrast(0.98) brightness(1); }
+.fposter__face--back {
+  box-shadow:
+    inset 2px 0 0 rgba(120, 100, 74, 0.34),
+    inset 5px 0 6px -4px rgba(60, 44, 28, 0.4),
+    inset -1px 0 0 rgba(255, 252, 244, 0.5),
+    0 0 0 1.5px rgba(40, 30, 28, 0.64),
+    4px 5px 0 rgba(20, 16, 20, 0.32),
+    0 22px 32px -12px rgba(12, 8, 12, 0.55);
+}
+.fposters__cue {
+  color: rgba(250, 243, 232, 0.9);
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: clamp(15px, 1.2vw, 18px);
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 4px rgba(10, 8, 12, 0.65);
+}
+
+/* 剧照放大、资料卡：统一成旧纸棚拍 */
+.fviewer { background: rgba(26, 21, 24, 0.94); }
+.fviewer__frame { background: #2c2320; box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.32), 0 18px 50px rgba(0, 0, 0, 0.6); }
+.fviewer__cap { color: rgba(250, 243, 233, 0.86); }
+.fviewer__tip { color: rgba(242, 232, 220, 0.5); }
+.finfo { background: rgba(26, 21, 24, 0.92); }
+.finfo__card {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 190px 190px repeat,
+    linear-gradient(168deg, #fbf6ea 0%, #eee3d0 100%);
+  border: 1px solid rgba(40, 32, 34, 0.62);
+  box-shadow: 4px 6px 0 rgba(20, 16, 20, 0.3), 0 24px 54px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.finfo__poster { box-shadow: 0 0 0 1px rgba(40, 32, 34, 0.4), 3px 4px 0 rgba(20, 16, 20, 0.26); }
+.finfo__k { color: rgba(44, 35, 32, 0.52); }
+.finfo__name { color: #2c2320; }
+.finfo__meta { color: rgba(44, 35, 32, 0.64); }
+.finfo__desc { color: #3a302c; }
+.finfo__tip { color: rgba(250, 243, 233, 0.55); }
+
+/* ---------------- 票根段：灰石底 + 奶油票根 + 纸签侧门 ---------------- */
+.fend {
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.22), rgba(34, 28, 34, 0.22)),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  border-top: none;
+  min-height: 90svh;
+}
+.fend::before {
+  background:
+    url("../img/zine/paper-tooth.webp") 0 0 / 560px 560px repeat,
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat;
+  opacity: 0.24;
+  mix-blend-mode: soft-light;
+}
+.fend::after {
+  background: radial-gradient(112% 92% at 50% 46%, rgba(14, 11, 16, 0) 50%, rgba(14, 11, 16, 0.38) 100%);
+}
+.fdeco--endart {
+  left: 6vw;
+  top: 13%;
+  width: clamp(120px, 14vw, 204px);
+  padding: 6px;
+  background: #fcf8ee;
+  box-shadow: 0 0 0 1px rgba(44, 32, 28, 0.24), 4px 6px 0 rgba(20, 16, 20, 0.26), 0 12px 18px -8px rgba(12, 8, 12, 0.5);
+  transform: rotate(-6deg);
+}
+.fdeco--endart img { aspect-ratio: 1; object-fit: cover; filter: saturate(0.92) contrast(1.02); }
+.fdeco--endphoto {
+  right: 6vw;
+  top: 15%;
+  width: clamp(112px, 12.5vw, 180px);
+  transform: rotate(7deg);
+  filter:
+    drop-shadow(2px 0 0 #f8f1e4) drop-shadow(-2px 0 0 #f8f1e4)
+    drop-shadow(0 2px 0 #f8f1e4) drop-shadow(0 -2px 0 #f8f1e4)
+    drop-shadow(4px 6px 4px rgba(24, 18, 20, 0.36));
+}
+.fdeco--endpink {
+  right: 10vw;
+  bottom: 11%;
+  width: clamp(82px, 8vw, 116px);
+  transform: rotate(-6deg);
+  filter:
+    drop-shadow(1.5px 0 0 #f8f1e4) drop-shadow(-1.5px 0 0 #f8f1e4)
+    drop-shadow(0 1.5px 0 #f8f1e4) drop-shadow(0 -1.5px 0 #f8f1e4)
+    drop-shadow(3px 5px 3px rgba(24, 18, 20, 0.36));
+}
+.fend__inner { z-index: 2; }
+.fticket {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 180px 180px repeat,
+    linear-gradient(160deg, #fbf6ea 0%, #efe4d0 76%, #e2d5bf 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(38, 30, 28, 0.68),
+    5px 7px 0 rgba(20, 16, 20, 0.32),
+    0 24px 40px -22px rgba(12, 8, 12, 0.6);
+  transform: rotate(-1.6deg);
+}
+.fticket__perf { background: repeating-linear-gradient(90deg, rgba(255, 244, 224, 0) 0 6px, rgba(40, 32, 34, 0.86) 6px 12px); }
+.fticket__stub { border-left: 1px dashed rgba(44, 35, 32, 0.4); }
+.fend__lyric {
+  max-width: 28em;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: clamp(16px, 1.45vw, 21px);
+  line-height: 2.05;
+  letter-spacing: 0.08em;
+  color: rgba(250, 243, 232, 0.92);
+  text-shadow: 0 1px 4px rgba(10, 8, 12, 0.62);
+}
+.fdoor__frame {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 180px 180px repeat,
+    linear-gradient(178deg, #fbf6ea 0%, #eee4d0 100%);
+  border: 1px solid rgba(40, 32, 34, 0.62);
+  box-shadow:
+    inset 0 0 0 2px #faf6ee,
+    inset 0 0 0 3px rgba(40, 32, 34, 0.2),
+    3px 3px 0 rgba(139, 58, 70, 0.26),
+    0 8px 14px -8px rgba(12, 8, 12, 0.6);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.fdoor__glow { display: none; }
+.fdoor__t { color: #2c2320; font-family: var(--f-hand); letter-spacing: 0.16em; }
+.fdoor__ar { color: #8a3d47; }
+.fdoor__sign { color: rgba(250, 243, 232, 0.74); }
+.fdoor:hover .fdoor__frame,
+.fdoor:focus-visible .fdoor__frame {
+  border-color: rgba(40, 32, 34, 0.66);
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    inset 0 0 0 3px rgba(40, 32, 34, 0.22),
+    3px 4px 0 rgba(139, 58, 70, 0.32),
+    0 10px 16px -8px rgba(12, 8, 12, 0.65);
+  transform: translateX(-3px) rotate(-1deg);
+}
+
+/* ---------------- 手机端 ---------------- */
+@media (max-width: 760px) {
+  .fscreen { padding: 62px 4vw 26px; }
+  .fscreen__title { font-size: 28px; letter-spacing: 0.14em; padding-left: 0.14em; }
+  .fscreen__script { font-size: clamp(72px, 24vw, 108px); top: 40%; }
+  .fscreen__scene {
+    width: min(92vw, 404px);
+    aspect-ratio: 1 / 1.06;
+    margin-top: 8px;
+  }
+  .fscreen__film { left: 0; top: 0; width: 100%; height: 100%; transform: rotate(-1deg); }
+  .fcoll--art { left: 2%; top: 4%; width: 46%; padding: 5px 5px 8px; transform: rotate(-4deg); }
+  .fcoll--art::before { width: 54px; height: 19px; margin-left: -27px; top: -10px; }
+  .fcoll--photo { right: 1%; top: 16%; width: 43%; transform: rotate(5deg); }
+  .fcoll--pink { left: 5%; bottom: 13%; width: 26%; transform: rotate(-8deg); }
+  .fcoll__tape--a { right: 23%; top: 10%; width: 50px; height: 18px; }
+  .fcoll__tape--b { left: 30%; bottom: 9%; width: 46px; height: 17px; }
+  .fcoll__tape--c { right: 4%; bottom: 33%; width: 40px; height: 16px; }
+  .fcoll__stamp { right: 5%; top: 4%; width: 34px; height: 40px; font-size: 7.5px; }
+  .fcoll__cap { right: 5%; bottom: 36%; font-size: 14px; }
+  .fproj { right: -3%; bottom: -5%; width: 32%; }
+  .fscreen__scroll { margin-top: 12px; font-size: 14px; letter-spacing: 0.12em; }
+
+  .fposters { padding: 64px 12px 88px; }
+  .fdeco { display: none; }
+  .fposters__head { margin-bottom: 24px; }
+  .fposters__k { padding: 7px 15px 6px; font-size: 16px; letter-spacing: 0.1em; }
+  .fstrip {
+    background:
+      url("../img/zine/grain-fine.png") 0 0 / 160px 160px repeat,
+      linear-gradient(180deg, #f7efe1 0%, #eadfcb 100%);
+    border: 1px solid rgba(40, 32, 34, 0.56);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 2px 3px 0 rgba(20, 16, 20, 0.24);
+  }
+  .fstrip::before, .fstrip::after {
+    background: repeating-linear-gradient(90deg,
+        rgba(40, 32, 34, 0.6) 0 5px, rgba(40, 32, 34, 0) 5px 15px,
+        rgba(40, 32, 34, 0.6) 15px 20px, rgba(40, 32, 34, 0) 20px 30px);
+  }
+  .fposters__cue { font-size: 15px; letter-spacing: 0.12em; }
+
+  .fend { padding: 88px 20px 108px; }
+  .fdeco--endart, .fdeco--endphoto, .fdeco--endpink { display: none; }
+  .fend__lyric { font-size: 15.5px; line-height: 2; letter-spacing: 0.06em; }
+  .fdoor__frame { width: 136px; height: 52px; flex-direction: row; gap: 12px; }
+  .fdoor__t { writing-mode: horizontal-tb; letter-spacing: 0.14em; font-size: 13px; }
+  .fdoor__ar { margin-top: 0; font-size: 13px; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .fscreen__scene { width: min(90vw, 368px); aspect-ratio: 1 / 1.02; }
+}

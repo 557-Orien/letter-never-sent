@@ -1,1 +1,12 @@
-PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MjAiIGhlaWdodD0iNzIwIiB2aWV3Qm94PSIwIDAgNzIwIDcyMCI+CiAgPGZpbHRlciBpZD0ibW90dGxlIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIj4KICAgIDxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjAwOCAwLjAxNSIgbnVtT2N0YXZlcz0iNCIgc2VlZD0iMTIiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz4KICAgIDxmZUNvbG9yTWF0cml4IHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAuNDAgIDAgMCAwIDAgMC4zNSAgMCAwIDAgMCAwLjI3ICAwIDAgMCAwLjk1IC0wLjE0Ii8+CiAgPC9maWx0ZXI+CiAgPGZpbHRlciBpZD0iZmliZXIiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPgogICAgPGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNzggMC45MiIgbnVtT2N0YXZlcz0iMiIgc2VlZD0iNSIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPgogICAgPGZlQ29sb3JNYXRyaXggdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMC4yMCAgMCAwIDAgMCAwLjE5ICAwIDAgMCAwIDAuMTcgIDAgMCAwIDAuOCAtMC4wOCIvPgogIDwvZmlsdGVyPgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNzIwIiBmaWx0ZXI9InVybCgjbW90dGxlKSIgb3BhY2l0eT0iMC4zNiIvPgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNzIwIiBmaWx0ZXI9InVybCgjZmliZXIpIiBvcGFjaXR5PSIwLjUyIi8+Cjwvc3ZnPgo=
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720">
+  <filter id="mottle" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.015" numOctaves="4" seed="12" stitchTiles="stitch"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.40  0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0.95 -0.14"/>
+  </filter>
+  <filter id="fiber" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.78 0.92" numOctaves="2" seed="5" stitchTiles="stitch"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.20  0 0 0 0 0.19  0 0 0 0 0.17  0 0 0 0.8 -0.08"/>
+  </filter>
+  <rect width="720" height="720" filter="url(#mottle)" opacity="0.36"/>
+  <rect width="720" height="720" filter="url(#fiber)" opacity="0.52"/>
+</svg>

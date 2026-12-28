@@ -1,0 +1,1999 @@
+/* ============================================================
+   music.css — 04｜音乐厅 · 唱片墙
+   A 面：七八十年代复古独立唱片店的一整面实体唱片墙（纯静态陈列，不可点击）
+   B 面：向下滚动进入的年度音乐档案 —— 白色硫酸纸 + 复古颗粒印刷风的独立杂志（zine）
+   ============================================================ */
+
+/* ---------------- 展厅外层 ---------------- */
+.hall.is-music {
+  background: #180f09;
+  color: #f2e6d0;
+  overflow: hidden;
+}
+
+.musichall {
+  --mu-ink: #241a13;
+  --mu-soft: #6a5745;
+  --mu-line: rgba(36, 26, 19, 0.22);
+  --mu-rust: #a8442b;
+  --mu-ochre: #b27f37;
+  --mu-teal: #31585b;
+  --mz-pad: clamp(20px, 5vw, 78px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--mu-ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.musichall [hidden] { display: none !important; }
+.musichall button { -webkit-tap-highlight-color: transparent; }
+
+.music__scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 92, 64, 0.55) transparent;
+}
+.music__scroll::-webkit-scrollbar { width: 9px; }
+.music__scroll::-webkit-scrollbar-thumb {
+  background: rgba(110, 84, 58, 0.5);
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ============================================================
+   顶栏：返回 / 唱片机开关（与唱片墙、zine 统一：纸签 + 墨色手绘 + 低浓度暗红）
+   ============================================================ */
+.music__back {
+  position: fixed;
+  top: clamp(12px, 2.2vh, 22px);
+  left: clamp(10px, 2vw, 22px);
+  z-index: 40;
+  padding: 9px 17px 8px 14px;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.2vw, 17px);
+  letter-spacing: 0.1em;
+  color: #171614;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #fbfaf5 0%, #f0ece1 100%);
+  border: 1px solid rgba(20, 20, 20, 0.62);
+  border-radius: 2px 5px 3px 4px;
+  box-shadow:
+    inset 0 0 0 2px #faf8f2,
+    inset 0 0 0 3px rgba(20, 20, 20, 0.24),
+    3px 3px 0 rgba(124, 36, 28, 0.2),
+    0 5px 10px -5px rgba(20, 20, 20, 0.45);
+  transform: rotate(-1.4deg);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.5s, transform 0.35s var(--ease-out), box-shadow 0.3s ease, background 0.3s ease;
+}
+.musichall.is-in .music__back { opacity: 1; }
+.music__back i {
+  font-style: normal;
+  margin-right: 0.12em;
+  color: #7c241c;
+  letter-spacing: 0;
+}
+.music__back:hover,
+.music__back:focus-visible {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #fffefa 0%, #f4f1e8 100%);
+  transform: rotate(0deg) translateY(-1px);
+  box-shadow:
+    inset 0 0 0 2px #fcfbf7,
+    inset 0 0 0 3px rgba(20, 20, 20, 0.26),
+    3px 4px 0 rgba(124, 36, 28, 0.24),
+    0 8px 14px -6px rgba(20, 20, 20, 0.5);
+}
+.music__back:focus-visible { outline: 1.5px dashed rgba(124, 36, 28, 0.8); outline-offset: 3px; }
+
+.music__next {
+  position: fixed;
+  right: clamp(10px, 2vw, 22px);
+  bottom: clamp(12px, 2.2vh, 22px);
+  z-index: 41;
+  padding: 9px 18px 8px 16px;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.2vw, 17px);
+  letter-spacing: 0.1em;
+  color: #171614;
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #fbfaf5 0%, #f0ece1 100%);
+  border: 1px solid rgba(20, 20, 20, 0.62);
+  border-radius: 5px 3px 4px 2px;
+  box-shadow:
+    inset 0 0 0 2px #faf8f2,
+    inset 0 0 0 3px rgba(20, 20, 20, 0.24),
+    3px 3px 0 rgba(124, 36, 28, 0.2),
+    0 5px 10px -5px rgba(20, 20, 20, 0.45);
+  transform: rotate(1.3deg) translateY(8px);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease 0.15s, transform 0.4s var(--ease-out), box-shadow 0.3s ease, background 0.3s ease;
+}
+.musichall.is-end .music__next { opacity: 1; transform: rotate(1.3deg) translateY(0); pointer-events: auto; }
+.music__next:hover,
+.music__next:focus-visible {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 200px 200px,
+    linear-gradient(178deg, #fffefa 0%, #f4f1e8 100%);
+  transform: rotate(0deg) translateY(-1px);
+  box-shadow:
+    inset 0 0 0 2px #fcfbf7,
+    inset 0 0 0 3px rgba(20, 20, 20, 0.26),
+    3px 4px 0 rgba(124, 36, 28, 0.24),
+    0 8px 14px -6px rgba(20, 20, 20, 0.5);
+}
+.music__next:focus-visible { outline: 1.5px dashed rgba(124, 36, 28, 0.8); outline-offset: 3px; }
+
+/* ============================================================
+   A 面 · 唱片墙（底色与 B 面统一：米白硫酸纸 + 纸纹 + 印刷颗粒）
+   ============================================================ */
+.mw {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: #f3f0e8;
+  color: #141414;
+}
+.mw [hidden] { display: none !important; }
+/* 印刷颗粒：压在整面墙最上层 */
+.mw::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  background: url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat;
+  opacity: 0.86;
+}
+
+.mw__bg {
+  position: absolute;
+  inset: 0;
+  background: #f3f0e8;
+  transform: scale(1.02);
+}
+/* 纸纹：云斑、纤维丝（soft-light，不改色相） */
+.mw__bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../img/zine/paper-tooth.webp") 0 0 / 520px 520px repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+}
+.mw__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 24% 8%, rgba(255, 252, 243, 0.78) 0%, rgba(255, 252, 243, 0) 56%),
+    linear-gradient(180deg, rgba(120, 110, 95, 0.1) 0%, rgba(120, 110, 95, 0) 15%, rgba(120, 110, 95, 0) 80%, rgba(105, 95, 80, 0.16) 100%),
+    linear-gradient(90deg, rgba(115, 105, 90, 0.14) 0%, rgba(115, 105, 90, 0) 9%, rgba(115, 105, 90, 0) 91%, rgba(115, 105, 90, 0.14) 100%);
+}
+.mw__shaft {
+  position: absolute;
+  left: -6%;
+  top: -12%;
+  width: 58%;
+  height: 128%;
+  pointer-events: none;
+  background: linear-gradient(104deg, rgba(255, 253, 247, 0.5) 0%, rgba(255, 253, 247, 0.16) 38%, rgba(255, 253, 247, 0) 70%);
+  clip-path: polygon(0 0, 44% 0, 96% 100%, 34% 100%);
+  filter: blur(26px);
+  mix-blend-mode: normal;
+  z-index: 2;
+}
+
+.mw__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sw, 1440px);
+  height: var(--sh, 880px);
+  z-index: 3;
+  /* 唱片墙只是完整画面：不吃任何指针事件，也没有点击交互 */
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(var(--bs, 1));
+  transform-origin: 50% 50%;
+}
+
+/* 店招：像印在纸面上的刊头字 */
+.mw__sign {
+  position: absolute;
+  left: 70px;
+  right: 70px;
+  top: 14px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  color: #2a2723;
+  opacity: 0.94;
+}
+.mw__sign-c { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.mw__sign-c b {
+  font-family: var(--f-serif);
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: #141414;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.mw__sign-c i {
+  margin-top: 9px;
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 10.5px;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  color: rgba(26, 24, 21, 0.62);
+}
+.mw__sign-l,
+.mw__sign-r {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  color: rgba(26, 24, 21, 0.52);
+}
+.mw__sign-l { align-items: flex-end; text-align: right; }
+.mw__sign-r { align-items: flex-start; text-align: left; }
+.mw__sign-l i,
+.mw__sign-r i { font-style: normal; }
+.mw__sign-l i:first-child,
+.mw__sign-r i:first-child { color: rgba(26, 24, 21, 0.8); }
+
+/* 陈列层：每层一条胡桃木搁板，唱片面朝外靠在板上 */
+.mw__rows { position: absolute; inset: 0; }
+.mw__row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 196px;
+}
+.mw__items {
+  position: absolute;
+  left: var(--pad, 48px);
+  right: var(--pad, 48px);
+  bottom: var(--plankH, 16px);
+  height: calc(100% - var(--plankH, 16px));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+/* 搁板：纸面上的手绘墨线，只留一道细线与薄影 */
+.mw__plank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--plankH, 16px);
+  display: block;
+  background: linear-gradient(180deg, rgba(20, 20, 20, 0) 0%, rgba(20, 20, 20, 0) 58%, rgba(20, 20, 20, 0.5) 58%, rgba(20, 20, 20, 0.78) 72%, rgba(20, 20, 20, 0.16) 100%);
+  border-radius: 0;
+  box-shadow: 0 12px 16px -12px rgba(20, 18, 15, 0.42);
+}
+
+.mw__rec {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--w, 140px);
+  height: var(--w, 140px);
+  margin: 0;
+  transform: translateY(calc(var(--lift, 0px) * -1)) rotate(var(--r, 0deg));
+  z-index: var(--z, 1);
+}
+.mw__rec--out { margin-right: 30px; }
+.mw__disc {
+  position: absolute;
+  left: 18%;
+  top: 3%;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 50%, #b58a4c 0 15%, #16120e 15.5% 17.5%, transparent 18%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.055) 0 1px, transparent 1px 3px),
+    #16130f;
+  box-shadow: 3px 6px 10px rgba(8, 4, 2, 0.55);
+}
+.mw__rec .cov {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1px;
+  background: #e9e3d6;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 0 1px rgba(20, 18, 15, 0.22),
+    0 3px 4px rgba(20, 18, 15, 0.2),
+    0 12px 16px -8px rgba(20, 18, 15, 0.38),
+    0 26px 30px -18px rgba(20, 18, 15, 0.48);
+}
+.mw__rec .cov img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.94) contrast(1.02) brightness(0.99);
+}
+/* 外面那层透明塑料套的反光与边缘 */
+.mw__rec .cov::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 252, 244, 0.3),
+    inset -1px -1px 0 rgba(20, 16, 12, 0.35),
+    inset 0 0 20px rgba(20, 16, 12, 0.14);
+}
+.mw__rec .cov::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(108deg, rgba(255, 248, 232, 0.26) 0%, rgba(255, 248, 232, 0.06) 15%, rgba(255, 248, 232, 0) 31%, rgba(255, 248, 232, 0) 66%, rgba(255, 248, 232, 0.05) 82%, rgba(255, 248, 232, 0.15) 100%);
+  mix-blend-mode: screen;
+  opacity: 0.8;
+}
+
+/* 漂浮在窗光里的细小尘埃 */
+.mw__motes {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mw__motes i {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: var(--ms);
+  height: var(--ms);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(70, 62, 50, 0.42) 0%, rgba(70, 62, 50, 0.2) 40%, rgba(70, 62, 50, 0) 72%);
+  opacity: var(--mo);
+  animation: mwMote var(--mt) ease-in-out var(--md) infinite alternate;
+}
+@keyframes mwMote {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--dx), var(--dy)); }
+}
+
+.mw__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 100% at 46% 48%, rgba(90, 80, 64, 0) 50%, rgba(90, 80, 64, 0.1) 82%, rgba(74, 64, 50, 0.2) 100%),
+    linear-gradient(180deg, rgba(84, 74, 60, 0.1) 0%, rgba(84, 74, 60, 0) 13%, rgba(84, 74, 60, 0) 82%, rgba(74, 64, 50, 0.16) 100%);
+}
+
+.mw__cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(10px, 1.8vh, 18px);
+  z-index: 6;
+  margin: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.2vw, 18px);
+  letter-spacing: 0.18em;
+  color: rgba(24, 22, 19, 0.72);
+  pointer-events: none;
+}
+.mw__cue i {
+  display: block;
+  width: 1px;
+  height: 16px;
+  background: linear-gradient(180deg, rgba(24, 22, 19, 0.62), rgba(24, 22, 19, 0));
+  animation: mwCue 2.6s ease-in-out infinite;
+}
+@keyframes mwCue {
+  0%, 100% { transform: translateY(0); opacity: 0.35; }
+  50% { transform: translateY(7px); opacity: 1; }
+}
+
+/* ============================================================
+   B 面 · 年度音乐档案 —— 白色硫酸纸 · 复古颗粒印刷风（独立杂志 / zine）
+   主色只有黑白灰，低浓度暗红只在编号与极小处点缀；全局叠一层印刷颗粒
+   ============================================================ */
+.mz {
+  --z-ink: #141414;
+  --z-ink-2: #2c2a28;
+  --z-ink-3: #56534f;
+  --z-grey: #8b8883;
+  --z-line: rgba(20, 20, 20, 0.3);
+  --z-line-soft: rgba(20, 20, 20, 0.14);
+  --z-red: #7c241c;
+  --z-pad: clamp(20px, 5vw, 84px);
+  --z-en: "Garamond Local", Garamond, Georgia, "Times New Roman", serif;
+  --z-mono: var(--f-mono);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(52px, 6.4vw, 108px) 0 clamp(88px, 9vw, 150px);
+  color: var(--z-ink);
+  /* 硫酸纸：乳白半透明，隐约透出底下的深色；四角略暗、中间透亮 */
+  background-color: rgba(243, 240, 232, 0.94);
+  background-image:
+    radial-gradient(120% 68% at 20% 0%, rgba(255, 252, 243, 0.9) 0%, rgba(255, 252, 243, 0) 60%),
+    linear-gradient(180deg, rgba(252, 249, 240, 0.55) 0%, rgba(250, 247, 238, 0.14) 26%, rgba(226, 221, 209, 0.24) 66%, rgba(200, 194, 180, 0.46) 100%),
+    linear-gradient(90deg, rgba(209, 203, 189, 0.5) 0%, rgba(243, 240, 232, 0) 11%, rgba(243, 240, 232, 0) 89%, rgba(209, 203, 189, 0.5) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3),
+    0 -1px 0 rgba(255, 255, 255, 0.4),
+    0 -28px 46px -20px rgba(0, 0, 0, 0.66);
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: default;
+}
+/* 纸面肌理：云斑、纤维丝、细齿（中灰贴图 soft-light，不改变黑白灰的色相） */
+.mz::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("../img/zine/paper-tooth.webp") 0 0 / 520px 520px repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.92;
+}
+/* 印刷颗粒：压在整段版面最上层（文字、照片、纸面一起过一遍噪点） */
+.mz::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: url("../img/zine/grain-fine.png") 0 0 / 200px 200px repeat;
+  opacity: 0.9;
+}
+.mz > * {
+  position: relative;
+}
+
+/* 卷首淡入 */
+.mz [data-rv] { opacity: 1; transform: none; }
+.musichall.is-anim .mz [data-rv] {
+  transition: opacity 0.9s ease, transform 1s var(--ease-out);
+}
+.musichall.is-anim .mz [data-rv]:not(.in) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.z-mast, .z-e, .z-end {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: var(--z-pad);
+}
+
+/* 叠印 / 错版：低浓度暗红 + 一点灰影，模仿两色套印没对准 */
+.z-mis {
+  text-shadow:
+    0.02em 0.012em 0 rgba(124, 36, 28, 0.5),
+    0.042em 0.028em 0 rgba(20, 20, 20, 0.1);
+}
+
+/* ---------------- 刊头 ---------------- */
+.z-mast { padding-top: 0; }
+.z-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 22px;
+  flex-wrap: wrap;
+  padding: 12px 0 13px;
+  border-top: 2px solid var(--z-ink);
+  border-bottom: 1px solid var(--z-ink);
+  font-family: var(--z-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--z-ink-2);
+}
+.z-mast__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.82fr);
+  gap: clamp(28px, 4.6vw, 72px);
+  align-items: end;
+  padding-top: clamp(34px, 5.2vw, 82px);
+}
+.z-mast__lead { min-width: 0; }
+.z-mast__k {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 clamp(10px, 1.4vw, 20px);
+  font-family: var(--z-mono);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--z-ink-3);
+}
+.z-mast__k i {
+  font-style: normal;
+  color: var(--z-red);
+  letter-spacing: 0.18em;
+}
+.z-mast__k span { padding-left: 12px; border-left: 1px solid var(--z-line); }
+.z-mast__cn {
+  margin: 0;
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: clamp(58px, 10.2vw, 146px);
+  line-height: 1.02;
+  letter-spacing: 0.06em;
+  color: var(--z-ink);
+}
+.z-mast__en {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.5em;
+  margin: clamp(-30px, -2.4vw, -8px) 0 0;
+  padding-right: clamp(0px, 2vw, 26px);
+  font-family: var(--z-en);
+  font-size: clamp(30px, 4.8vw, 72px);
+  line-height: 1;
+  color: #3a3835;
+}
+.z-mast__en em {
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+.z-mast__en b {
+  margin-top: 0.46em;
+  font-family: var(--z-mono);
+  font-weight: 400;
+  font-size: 0.22em;
+  letter-spacing: 0.3em;
+  color: var(--z-ink-3);
+}
+.z-mast__art {
+  position: relative;
+  margin: 0;
+  justify-self: end;
+  width: min(100%, 356px);
+  transform: rotate(1.6deg);
+}
+.z-mast__art::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  z-index: 2;
+  width: 84px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-2.4deg);
+  background: linear-gradient(90deg, rgba(224, 222, 214, 0.62), rgba(238, 236, 230, 0.72) 46%, rgba(220, 218, 210, 0.62));
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.16);
+}
+.z-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: contrast(0.96) brightness(1.02);
+}
+.z-mast__art .z-art {
+  box-shadow:
+    0 0 0 8px #fbfaf7,
+    0 1px 2px rgba(20, 20, 20, 0.26),
+    0 20px 32px -14px rgba(20, 20, 20, 0.5);
+}
+.z-mast__art figcaption,
+.z-e1__art figcaption,
+.z-e2__fig figcaption,
+.z-e4__art figcaption,
+.z-e5__art figcaption,
+.z-e6__art figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 15px;
+  font-family: var(--z-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: var(--z-grey);
+  white-space: nowrap;
+}
+.z-mast__foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: clamp(30px, 4.4vw, 60px);
+  padding-top: 12px;
+  border-top: 1px solid var(--z-line);
+  font-family: var(--z-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  color: var(--z-grey);
+}
+
+/* ---------------- 每段记录的小标题 ---------------- */
+.z-e { padding-block: clamp(40px, 5.6vw, 90px); }
+.z-head {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(10px, 1.4vw, 18px);
+  margin: 0 0 clamp(26px, 4.4vw, 62px);
+  padding-top: clamp(10px, 1.3vw, 18px);
+  border-top: 1px solid var(--z-ink);
+}
+.z-head__no {
+  font-family: var(--z-en);
+  font-style: italic;
+  font-size: clamp(16px, 1.7vw, 21px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--z-red);
+}
+.z-head__q {
+  margin: 0;
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: clamp(15px, 1.6vw, 20px);
+  letter-spacing: 0.1em;
+  color: var(--z-ink);
+}
+.z-head__en {
+  margin-left: auto;
+  padding-left: 16px;
+  font-family: var(--z-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  color: var(--z-grey);
+  white-space: nowrap;
+}
+
+/* ---------------- 01 年度最喜欢的歌手 ---------------- */
+.z-e1__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.9fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+.z-e1__text {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(6px, 1vw, 14px);
+  min-width: 0;
+}
+.z-e1__lead {
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(19px, 2.4vw, 32px);
+  letter-spacing: 0.16em;
+  color: var(--z-ink-3);
+}
+.z-e1__names,
+.z-e1__bands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 0.02em;
+  line-height: 1;
+}
+.z-name { display: inline-block; font-family: var(--f-serif); }
+.z-name--a {
+  font-weight: 700;
+  font-size: clamp(44px, 6.6vw, 96px);
+  letter-spacing: 0.02em;
+  color: var(--z-ink);
+}
+.z-name--b {
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(42px, 6.2vw, 90px);
+  letter-spacing: 0.04em;
+  color: #242220;
+}
+.z-name--c {
+  font-weight: 500;
+  font-size: clamp(42px, 6.2vw, 90px);
+  letter-spacing: 0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1.3px var(--z-ink);
+}
+.z-name--d {
+  font-weight: 900;
+  font-size: clamp(48px, 7.2vw, 104px);
+  letter-spacing: 0.06em;
+}
+.z-e1__names i,
+.z-e1__bands i {
+  font-style: normal;
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(17px, 2vw, 28px);
+  color: var(--z-grey);
+  margin: 0 0.1em;
+}
+.z-e1__names u,
+.z-e1__bands u {
+  text-decoration: none;
+  font-family: var(--z-en);
+  font-size: clamp(19px, 2vw, 28px);
+  letter-spacing: 0.16em;
+  color: var(--z-grey);
+  margin-left: 0.12em;
+}
+.z-e1__mid {
+  margin-top: clamp(8px, 1.4vw, 20px);
+  font-family: var(--f-serif);
+  font-weight: 400;
+  font-size: clamp(17px, 1.9vw, 26px);
+  letter-spacing: 0.18em;
+  color: var(--z-ink-2);
+}
+.z-band--a {
+  font-family: var(--z-en);
+  font-style: italic;
+  font-size: clamp(32px, 4.4vw, 62px);
+  letter-spacing: 0.01em;
+}
+.z-band--b {
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: clamp(30px, 4vw, 56px);
+  letter-spacing: 0.08em;
+}
+.z-band--c {
+  font-family: var(--z-mono);
+  font-weight: 600;
+  font-size: clamp(22px, 2.7vw, 38px);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.z-e1__art {
+  margin: 0;
+  justify-self: end;
+  width: min(100%, 470px);
+  transform: rotate(-1.2deg);
+}
+.z-art--who { mix-blend-mode: multiply; }
+.z-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 26px);
+  margin-top: clamp(30px, 5vw, 70px);
+  padding-top: clamp(16px, 2vw, 26px);
+  border-top: 1px solid var(--z-line-soft);
+}
+.z-strip figure { margin: 0; }
+.z-strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1) contrast(0.94) brightness(1.03);
+  box-shadow:
+    0 0 0 1px rgba(20, 20, 20, 0.2),
+    0 8px 12px -9px rgba(20, 20, 20, 0.46);
+}
+.z-strip figcaption {
+  margin-top: 8px;
+  font-family: var(--z-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--z-grey);
+  text-align: center;
+}
+
+/* ---------------- 02 BIRDS OF FEATHER ---------------- */
+.z-e2__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 5vw, 84px);
+  align-items: center;
+}
+.z-e2__disp {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  font-family: var(--z-en);
+  color: var(--z-ink);
+}
+.z-e2__l1 {
+  font-weight: 700;
+  font-size: clamp(60px, 10.6vw, 164px);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+.z-e2__l2 {
+  margin: 0.04em 0 0.02em clamp(16px, 24vw, 380px);
+  font-style: italic;
+  font-size: clamp(22px, 3vw, 44px);
+  letter-spacing: 0.02em;
+  color: var(--z-grey);
+}
+.z-e2__l3 {
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(54px, 9.6vw, 148px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  color: transparent;
+  -webkit-text-stroke: 1.4px var(--z-ink);
+}
+.z-e2__from {
+  margin-top: clamp(14px, 2.4vw, 30px);
+  font-family: var(--f-serif);
+  font-size: clamp(15px, 1.7vw, 22px);
+  letter-spacing: 0.12em;
+  color: var(--z-ink-2);
+}
+.z-e2__from em {
+  font-family: var(--z-en);
+  font-style: italic;
+  font-size: 1.25em;
+  letter-spacing: 0.02em;
+}
+.z-e2__note {
+  margin-top: clamp(6px, 0.9vw, 12px);
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(13.5px, 1.35vw, 17px);
+  letter-spacing: 0.2em;
+  color: var(--z-ink-3);
+}
+.z-e2__fig {
+  margin: 0;
+  justify-self: end;
+  width: min(100%, 400px);
+}
+.z-e2__img {
+  overflow: hidden;
+  transform: rotate(1.3deg);
+  box-shadow:
+    0 0 0 7px #fbfaf7,
+    0 1px 2px rgba(20, 20, 20, 0.26),
+    0 18px 30px -14px rgba(20, 20, 20, 0.5);
+}
+.z-e2__img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) contrast(0.95) brightness(1.03);
+}
+
+/* ---------------- 03 年度最喜欢的专辑 ---------------- */
+.z-e3__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 88px);
+  align-items: center;
+}
+.z-e3__pics {
+  position: relative;
+  padding-bottom: clamp(34px, 5.4vw, 76px);
+}
+.z-e3__a,
+.z-e3__b { margin: 0; }
+.z-e3__a { width: 72%; }
+.z-e3__b { position: absolute; right: 0; bottom: 0; width: 44%; }
+.z-e3__a img,
+.z-e3__b img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1) contrast(0.94) brightness(1.03);
+}
+.z-e3__a img {
+  --cr: -1.6deg;
+  transform: rotate(var(--cr));
+  box-shadow:
+    0 0 0 7px #fbfaf7,
+    0 1px 2px rgba(20, 20, 20, 0.26),
+    0 18px 30px -14px rgba(20, 20, 20, 0.46);
+}
+.z-e3__b img {
+  --cr: 2.2deg;
+  transform: rotate(var(--cr));
+  box-shadow:
+    0 0 0 6px #fbfaf7,
+    0 1px 2px rgba(20, 20, 20, 0.28),
+    0 16px 26px -12px rgba(20, 20, 20, 0.54);
+}
+.z-e3__one {
+  margin: 0;
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: clamp(25px, 3.3vw, 46px);
+  letter-spacing: 0.05em;
+  color: var(--z-ink);
+}
+.z-e3__two {
+  margin: clamp(12px, 1.8vw, 24px) 0 0;
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(19px, 2.5vw, 33px);
+  line-height: 1.62;
+  letter-spacing: 0.05em;
+  color: var(--z-ink-2);
+}
+.z-e3__two b {
+  font-weight: 800;
+  color: var(--z-ink);
+  border-bottom: 2px solid var(--z-red);
+  padding-bottom: 0.02em;
+}
+.z-e3__cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: clamp(22px, 3.4vw, 48px) 0 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--z-line-soft);
+  font-family: var(--z-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--z-grey);
+}
+.z-e3__cap i {
+  font-style: normal;
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 5px 0;
+  border: 1px solid var(--z-line);
+  color: var(--z-ink-3);
+}
+
+/* ---------------- 04 年度意外发现的宝藏乐队 ---------------- */
+.z-e4__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: center;
+}
+.z-e4__text {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.z-e4__gd {
+  font-family: var(--z-en);
+  font-weight: 700;
+  font-size: clamp(52px, 8.4vw, 124px);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  color: var(--z-ink);
+}
+.z-e4__he {
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(17px, 1.9vw, 25px);
+  letter-spacing: 0.3em;
+  color: var(--z-ink-3);
+  margin: clamp(8px, 1vw, 14px) 0 clamp(4px, 0.6vw, 10px) clamp(36px, 15vw, 220px);
+}
+.z-e4__hd {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: clamp(56px, 9.2vw, 136px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--z-ink);
+}
+.z-e4__par {
+  margin-top: clamp(14px, 2.2vw, 28px);
+  padding-left: clamp(36px, 15vw, 220px);
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(13.5px, 1.45vw, 18px);
+  letter-spacing: 0.12em;
+  color: var(--z-ink-3);
+}
+.z-e4__art {
+  margin: 0;
+  justify-self: end;
+  width: min(100%, 430px);
+}
+.z-e4__art .z-art { mix-blend-mode: multiply; }
+
+/* ---------------- 05 年度最喜欢的前奏 · 嫉妒 ---------------- */
+.z-e5__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(26px, 4.6vw, 84px);
+  align-items: center;
+}
+.z-e5__left { min-width: 0; }
+.z-e5__text { margin: 0; }
+.z-e5__title {
+  display: block;
+  font-family: var(--f-serif);
+  font-weight: 800;
+  font-size: clamp(92px, 13.6vw, 200px);
+  line-height: 1.04;
+  letter-spacing: 0.04em;
+  color: var(--z-ink);
+}
+.z-e5__from {
+  display: block;
+  margin-top: clamp(8px, 1.4vw, 20px);
+  font-family: var(--f-serif);
+  font-size: clamp(15px, 1.8vw, 23px);
+  letter-spacing: 0.1em;
+  color: var(--z-ink-2);
+}
+.z-e5__from em {
+  font-family: var(--z-en);
+  font-style: italic;
+  font-size: 1.25em;
+  letter-spacing: 0.02em;
+}
+.z-e5__wave {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(26px, 4.2vw, 56px);
+  padding-top: 18px;
+  border-top: 1px solid var(--z-line-soft);
+  color: var(--z-ink-2);
+}
+.z-e5__wave svg {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 56px;
+  color: var(--z-ink-2);
+}
+.z-e5__t {
+  font-family: var(--z-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  color: var(--z-grey);
+  white-space: nowrap;
+}
+.z-e5__right {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 430px);
+  padding: 0 0 clamp(26px, 4vw, 58px) clamp(26px, 4vw, 64px);
+}
+.z-e5__art { margin: 0; display: flex; flex-direction: column-reverse; }
+.z-e5__art figcaption { margin-top: 0; margin-bottom: 15px; }
+.z-e5__art .z-art {
+  transform: rotate(1.4deg);
+  box-shadow:
+    0 0 0 7px #fbfaf7,
+    0 1px 2px rgba(20, 20, 20, 0.26),
+    0 20px 32px -14px rgba(20, 20, 20, 0.5);
+}
+.z-e5__art figcaption { white-space: nowrap; }
+.z-e5__cov {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 46%;
+  margin: 0;
+}
+.z-e5__cov img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transform: rotate(-2.6deg);
+  filter: grayscale(1) contrast(0.94) brightness(1.03);
+  box-shadow:
+    0 0 0 6px #fbfaf7,
+    0 1px 2px rgba(20, 20, 20, 0.28),
+    0 14px 22px -10px rgba(20, 20, 20, 0.54);
+}
+.z-e5__cov figcaption {
+  margin-top: 17px;
+  font-family: var(--z-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--z-grey);
+  white-space: nowrap;
+}
+
+/* ---------------- 06 Last night on earth ---------------- */
+.z-e6__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.86fr);
+  gap: clamp(26px, 4.6vw, 84px);
+  align-items: center;
+}
+.z-e6__text { margin: 0; min-width: 0; }
+.z-e6__title {
+  display: block;
+  font-family: var(--z-en);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(54px, 9.4vw, 146px);
+  line-height: 0.96;
+  letter-spacing: -0.005em;
+  color: var(--z-ink);
+}
+.z-e6__l1,
+.z-e6__l2 { display: block; }
+.z-e6__l2 { padding-left: clamp(26px, 7vw, 128px); }
+.z-e6__from {
+  display: block;
+  margin-top: clamp(16px, 2.6vw, 36px);
+  font-family: var(--f-serif);
+  font-size: clamp(15px, 1.8vw, 23px);
+  letter-spacing: 0.1em;
+  color: var(--z-ink-2);
+}
+.z-e6__from em {
+  font-family: var(--z-en);
+  font-style: italic;
+  font-size: 1.25em;
+  letter-spacing: 0.02em;
+}
+.z-e6__art {
+  margin: 0;
+  justify-self: end;
+  width: min(100%, 400px);
+}
+.z-e6__art .z-art {
+  transform: rotate(-1.5deg);
+  box-shadow:
+    0 0 0 7px #fbfaf7,
+    0 1px 2px rgba(20, 20, 20, 0.26),
+    0 18px 30px -14px rgba(20, 20, 20, 0.5);
+}
+
+/* ---------------- 07 如果今年是一张专辑，它叫什么名字？ ---------------- */
+.z-e7__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: clamp(28px, 5vw, 88px);
+  align-items: start;
+}
+.z-e7__pics { position: relative; }
+.z-e7__main { margin: 0; width: 80%; }
+.z-e7__main img {
+  display: block;
+  width: 100%;
+  height: auto;
+  --cr: -1.2deg;
+  transform: rotate(var(--cr));
+  filter: grayscale(1) contrast(0.95) brightness(1.03);
+  box-shadow:
+    0 0 0 8px #fbfaf7,
+    0 1px 2px rgba(20, 20, 20, 0.26),
+    0 20px 32px -14px rgba(20, 20, 20, 0.48);
+}
+.z-e7__main figcaption {
+  margin-top: 24px;
+  font-family: var(--z-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: var(--z-grey);
+}
+.z-e7__more {
+  position: relative;
+  width: 58%;
+  margin: clamp(14px, 2vw, 26px) 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 0.9vw, 12px);
+}
+.z-e7__more img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1) contrast(0.94) brightness(1.03);
+  box-shadow:
+    0 0 0 4px #fbfaf7,
+    0 1px 2px rgba(20, 20, 20, 0.26),
+    0 10px 16px -8px rgba(20, 20, 20, 0.5);
+}
+.z-e7__morecap {
+  margin: clamp(8px, 1vw, 12px) 0 0;
+  font-family: var(--z-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--z-grey);
+  text-align: right;
+  white-space: nowrap;
+}
+.z-e7__text { margin: 0; min-width: 0; }
+.z-e7__l1 {
+  display: block;
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: clamp(36px, 5vw, 72px);
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+  color: var(--z-ink);
+}
+.z-e7__l2 {
+  display: block;
+  margin-top: 0.06em;
+  font-family: var(--f-serif);
+  font-weight: 300;
+  font-size: clamp(30px, 4.2vw, 60px);
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--z-ink);
+}
+.z-e7__from {
+  display: block;
+  margin-top: clamp(14px, 2vw, 26px);
+  font-family: var(--f-serif);
+  font-size: clamp(15px, 1.7vw, 22px);
+  letter-spacing: 0.1em;
+  color: var(--z-ink-2);
+}
+.z-e7__from em {
+  font-family: var(--z-en);
+  font-style: italic;
+  font-size: 1.25em;
+  letter-spacing: 0.02em;
+}
+.z-e7__note {
+  display: block;
+  margin-top: clamp(20px, 3vw, 38px);
+  padding-top: clamp(16px, 2vw, 26px);
+  border-top: 1px solid var(--z-line);
+  font-family: var(--f-serif);
+  font-weight: 400;
+  font-size: clamp(14.5px, 1.25vw, 16.5px);
+  line-height: 2.08;
+  letter-spacing: 0.03em;
+  color: #2f2d2a;
+}
+
+/* ---------------- 年度音乐注脚 · 版权页 ---------------- */
+.z-end {
+  margin-top: clamp(40px, 6vw, 92px);
+  padding-top: clamp(12px, 1.4vw, 18px);
+  border-top: 2px solid var(--z-ink);
+}
+.z-end__cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px 20px;
+  font-family: var(--z-mono);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--z-ink-2);
+}
+.z-end__cap i {
+  font-style: normal;
+  color: var(--z-grey);
+}
+.z-end__q {
+  margin: clamp(22px, 3.4vw, 46px) 0 0;
+  max-width: 23em;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: clamp(23px, 2.9vw, 40px);
+  line-height: 1.72;
+  letter-spacing: 0.02em;
+  color: var(--z-ink);
+}
+.z-end__col {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-top: clamp(34px, 6vw, 86px);
+  padding-top: 14px;
+  border-top: 1px solid var(--z-line);
+  font-family: var(--z-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  color: var(--z-grey);
+}
+
+/* ---------------- 窄屏：单栏，留白收一点 ---------------- */
+@media (max-width: 760px) {
+  .mz { padding-top: 92px; }
+  .z-meta { font-size: 9px; letter-spacing: 0.16em; gap: 5px 14px; }
+  .z-meta span:nth-child(3) { display: none; }
+  .z-mast__main { grid-template-columns: 1fr; gap: 34px; padding-top: 30px; }
+  .z-mast__art { justify-self: end; width: min(72%, 290px); }
+  .z-mast__en { margin-top: 14px; justify-content: flex-start; padding-right: 0; }
+  .z-mast__foot { font-size: 9px; letter-spacing: 0.2em; gap: 4px 14px; }
+  .z-mast__foot span:nth-child(3) { display: none; }
+
+  .z-e { padding-block: 46px; }
+  .z-head { flex-wrap: wrap; gap: 4px 12px; margin-bottom: 28px; }
+  .z-head__en { margin-left: 0; flex-basis: 100%; padding-left: 0; font-size: 9px; letter-spacing: 0.24em; }
+
+  .z-e1__grid,
+  .z-e2__grid,
+  .z-e3__grid,
+  .z-e4__grid,
+  .z-e5__grid,
+  .z-e6__grid,
+  .z-e7__grid { grid-template-columns: 1fr; gap: 30px; }
+
+  .z-e1__art, .z-e2__fig, .z-e4__art, .z-e6__art { justify-self: start; width: min(100%, 360px); }
+  .z-e2__fig { width: min(78%, 300px); }
+  .z-e6__art { width: min(78%, 320px); }
+  .z-e4__art { width: min(86%, 340px); }
+  .z-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; margin-top: 34px; }
+  .z-strip figcaption { font-size: 8.5px; }
+
+  .z-e2__l1 { font-size: clamp(58px, 18.4vw, 86px); }
+  .z-e2__l2 { margin-left: 24vw; font-size: clamp(20px, 7vw, 28px); }
+  .z-e2__l3 { font-size: clamp(48px, 16.4vw, 80px); }
+
+  .z-e3__pics { padding-bottom: 34px; }
+  .z-e3__a { width: 76%; }
+  .z-e3__b { width: 44%; }
+  .z-e3__two { font-size: clamp(19px, 5.4vw, 24px); }
+  .z-e3__cap { gap: 6px 16px; font-size: 9px; }
+
+  .z-e4__he { margin-left: 18vw; }
+  .z-e4__par { padding-left: 18vw; }
+  .z-e5__title { font-size: clamp(88px, 26vw, 132px); }
+  .z-e5__right { width: min(100%, 380px); justify-self: start; }
+  .z-e5__wave { margin-top: 24px; gap: 10px; }
+  .z-e5__wave svg { height: 44px; }
+
+  .z-e6__title { font-size: clamp(56px, 16.6vw, 86px); }
+  .z-e6__l2 { padding-left: 14vw; }
+
+  .z-e7__pics { padding-bottom: 0; }
+  .z-e7__main { width: 74%; }
+  .z-e7__more { position: relative; right: auto; bottom: auto; width: 62%; margin: 18px 0 0 auto; }
+  .z-e7__morecap { position: static; margin: 10px 0 0; text-align: right; }
+  .z-e7__note { margin-top: 22px; padding-top: 16px; line-height: 2.02; font-size: 15px; }
+
+  .z-end__q { font-size: clamp(20px, 5.6vw, 26px); line-height: 1.78; }
+  .z-end__cap i { display: none; }
+  .z-end__col { font-size: 9px; letter-spacing: 0.16em; margin-top: 34px; }
+}
+@media (max-width: 380px) {
+  .z-e2__l1 { font-size: 16.6vw; }
+  .z-e2__l3 { font-size: 14.8vw; }
+  .z-e6__title { font-size: 15.2vw; }
+}
+
+/* ============================================================
+   中屏微调
+   ============================================================ */
+@media (max-width: 1080px) and (min-width: 761px) {
+  .mw__sign-l, .mw__sign-r { display: none; }
+}
+
+/* 平板竖屏：唱片墙与手机同一套竖向排布，杂志仍用桌面编辑版式 */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .mz { padding-top: 96px; }
+}
+@media (max-width: 900px) and (min-width: 761px) {
+  .mw__sign { left: 12px; right: 12px; top: 4px; height: 54px; gap: 0; }
+  .mw__sign-l, .mw__sign-r { display: none; }
+  .mw__sign-c b { font-size: 26px; letter-spacing: 0.3em; padding-left: 0.3em; }
+  .mw__sign-c i { margin-top: 6px; font-size: 8px; letter-spacing: 0.24em; }
+  .mw__rec--out { margin-right: 16px; }
+  .mw__cue { bottom: 12px; font-size: 13.5px; letter-spacing: 0.16em; gap: 7px; }
+  .mw__cue i { height: 14px; }
+}
+
+/* ============================================================
+   手机端：唱片墙重新排布（仍然保留全部 28 张与实木搁板），杂志改为纵向
+   ============================================================ */
+@media (max-width: 760px) {
+  .music__back {
+    top: 10px;
+    left: 10px;
+    padding: 7px 12px 6px 10px;
+    font-size: 14px;
+  }
+  .mw { min-height: 520px; }
+  .mw__sign { left: 12px; right: 12px; top: 4px; height: 54px; gap: 0; }
+  .mw__sign-l, .mw__sign-r { display: none; }
+  .mw__sign-c b { font-size: 26px; letter-spacing: 0.3em; padding-left: 0.3em; }
+  .mw__sign-c i { margin-top: 6px; font-size: 8px; letter-spacing: 0.24em; }
+  .mw__rec--out { margin-right: 16px; }
+  .mw__cue { bottom: 12px; font-size: 13.5px; letter-spacing: 0.16em; gap: 7px; }
+  .mw__cue i { height: 14px; }
+  .mw__shaft { width: 100%; left: -20%; opacity: 0.7; }
+
+
+  .music__next {
+    right: 10px;
+    bottom: 10px;
+    padding: 7px 12px 6px 11px;
+    font-size: 14px;
+  }
+}
+
+/* 减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .mw__motes i,
+  .mw__cue i { animation: none !important; }
+}
+
+/* ============================================================
+   唱片墙拼贴 · B 面三张可翻开的封面 · 曲目单
+   ============================================================ */
+
+/* 拼贴层：与唱片墙同一坐标系（随 stage 一起缩放） */
+.mw__col {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.mw__col--mob { display: none; }
+.mw[data-layout="mob"] .mw__col--desk { display: none; }
+.mw[data-layout="mob"] .mw__col--mob { display: block; }
+.wc {
+  position: absolute;
+  display: block;
+  transform: rotate(var(--r, 0deg));
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 1px 1px rgba(20, 18, 15, 0.3));
+}
+img.wc { height: auto; }
+.wc--art { mix-blend-mode: multiply; filter: contrast(0.96); }
+.wc--strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 14px 0 12px;
+  background: url("../img/q20/strip-5.webp") center / 100% 100% no-repeat;
+  font-family: var(--f-hand);
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: rgba(24, 22, 19, 0.84);
+  white-space: nowrap;
+}
+
+/* B 面里三张可轻点翻开的封面 */
+.z-cover {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.z-cover img { transition: transform 0.45s var(--ease-out), filter 0.35s ease, box-shadow 0.35s ease; }
+.z-cover:hover img,
+.z-cover:focus-visible img { transform: rotate(var(--cr, 0deg)) translateY(-5px) scale(1.012); }
+.z-cover:focus-visible { outline: none; }
+.z-cover:focus-visible img {
+  box-shadow:
+    0 0 0 7px #fbfaf7,
+    0 0 0 9px rgba(124, 36, 28, 0.85),
+    0 18px 30px -14px rgba(20, 20, 20, 0.46);
+}
+/* 封面角上的小纸签：只有这三张有 */
+.z-cover::after {
+  content: "曲目单";
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 3;
+  padding: 4px 7px 3px;
+  font-family: var(--f-hand);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: #8d3520;
+  background: linear-gradient(178deg, #fbf2de 0%, #f0e0c2 100%);
+  box-shadow:
+    0 0 0 1px rgba(90, 58, 28, 0.2),
+    0 2px 4px rgba(20, 18, 15, 0.3),
+    0 6px 9px -4px rgba(20, 18, 15, 0.34);
+  transform: rotate(5deg);
+  pointer-events: none;
+  transition: transform 0.36s var(--ease-out);
+}
+.z-cover:hover::after,
+.z-cover:focus-visible::after { transform: rotate(-2deg) translateY(-1px); }
+.z-e7__btn { width: 100%; }
+@media (max-width: 600px) {
+  .z-cover::after { content: "曲目"; top: -8px; right: -6px; padding: 3px 5px 2px; font-size: 11px; letter-spacing: 0.06em; }
+}
+
+/* 封面旁的提示词 */
+.z-hint {
+  display: table;
+  margin: 16px 0 0;
+  padding: 4px 11px 3px;
+  font-family: var(--f-hand);
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: 0.1em;
+  color: #8d3520;
+  border: 1px dashed rgba(141, 53, 32, 0.55);
+  border-radius: 2px;
+  transform: rotate(-1.2deg);
+}
+.z-e7__main .z-hint { margin-top: 14px; }
+
+/* ============================================================
+   曲目单：从封套里抽出唱片，看这一面收了哪些歌
+   ============================================================ */
+.trk {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 4vh, 46px) clamp(14px, 4vw, 44px);
+  pointer-events: none;
+}
+.trk.is-open { pointer-events: auto; }
+.trk__veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 8, 4, 0.72);
+  -webkit-backdrop-filter: blur(6px) saturate(0.92);
+  backdrop-filter: blur(6px) saturate(0.92);
+  opacity: 0;
+  transition: opacity 0.42s ease;
+}
+.trk.is-open .trk__veil { opacity: 1; }
+
+.trk__stage {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 740px);
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 从封套里抽出来的黑胶 */
+.trk__disc {
+  position: absolute;
+  left: calc(100% - 170px);
+  top: 50%;
+  width: 330px;
+  height: 330px;
+  margin-top: -165px;
+  z-index: 0;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 240, 216, 0.16) 0%, rgba(255, 240, 216, 0) 44%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 246, 228, 0.05) 0 1px, rgba(0, 0, 0, 0) 1px 4px),
+    radial-gradient(circle at 50% 50%, #2a221b 0%, #16110d 52%, #0b0907 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 236, 204, 0.08),
+    0 18px 36px -10px rgba(4, 2, 1, 0.8),
+    0 40px 60px -30px rgba(4, 2, 1, 0.9);
+  transform: translateX(-40%) rotate(-34deg) scale(0.94);
+  transition: transform 0.78s var(--ease-out) 0.05s, opacity 0.4s ease 0.05s;
+}
+.trk.is-open .trk__disc { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); }
+.trk__disc i {
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background-color: var(--trk-label, #a8492f);
+  background-image:
+    radial-gradient(circle at 50% 50%, #191410 0 6.2%, rgba(0, 0, 0, 0) 6.8%),
+    radial-gradient(circle at 44% 38%, color-mix(in srgb, var(--trk-label, #a8492f) 82%, #fff 18%) 0%, var(--trk-label, #a8492f) 60%, color-mix(in srgb, var(--trk-label, #a8492f) 70%, #000 30%) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(255, 240, 214, 0.1),
+    0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.trk__card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: clamp(22px, 3.6vw, 42px) clamp(20px, 4.4vw, 52px) clamp(18px, 2.6vw, 28px);
+  border-radius: 2px;
+  color: #2b1f15;
+  background-color: #f2e7d0;
+  background-image:
+    url("../img/paper-bg.webp"),
+    radial-gradient(120% 90% at 12% 0%, rgba(255, 253, 245, 0.92) 0%, rgba(255, 253, 245, 0) 55%),
+    linear-gradient(168deg, #faf3e3 0%, #f2e8d2 52%, #e7d9bd 100%);
+  background-size: 420px 420px, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-blend-mode: multiply, normal, normal;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    inset 0 0 0 1px rgba(90, 58, 28, 0.1),
+    0 20px 40px -14px rgba(6, 3, 1, 0.78),
+    0 46px 80px -40px rgba(6, 3, 1, 0.8);
+  opacity: 0;
+  transform: translateX(-30px) translateY(14px) rotate(-2.6deg) scale(0.97);
+  transition: opacity 0.42s ease, transform 0.66s var(--ease-out);
+  outline: none;
+  cursor: default;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.trk__card::-webkit-scrollbar { display: none; }
+.trk.is-open .trk__card { opacity: 1; transform: translateX(0) translateY(0) rotate(-0.6deg) scale(1); }
+
+.trk__head {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(16px, 2.6vw, 26px);
+}
+.trk__cov {
+  flex: 0 0 auto;
+  width: clamp(76px, 9.4vw, 106px);
+  aspect-ratio: 1;
+  margin: 5px 0 0;
+  background: #d9cdb6;
+  box-shadow:
+    0 0 0 5px #fcf7ec,
+    0 1px 2px rgba(20, 12, 5, 0.4),
+    0 10px 18px -8px rgba(20, 12, 5, 0.62);
+  transform: rotate(-2.4deg);
+}
+.trk__cov img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.trk__meta { flex: 1 1 auto; min-width: 0; }
+.trk__k {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 0 0 10px;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  color: rgba(106, 87, 69, 0.9);
+}
+.trk__k > span { white-space: nowrap; }
+.trk__k em {
+  margin: 0 8px;
+  font-family: var(--f-hand);
+  font-style: normal;
+  font-size: 19px;
+  letter-spacing: 0.18em;
+  color: var(--mu-rust);
+}
+.trk__k em::before,
+.trk__k em::after { content: "·"; margin: 0 5px 0 0; color: rgba(106, 87, 69, 0.55); }
+.trk__k em::after { margin: 0 0 0 5px; }
+.trk__artist {
+  margin: 0;
+  font-family: var(--f-hand);
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  color: #6f5136;
+}
+.trk__title {
+  margin: 6px 0 0;
+  font-family: var(--f-serif);
+  font-weight: 800;
+  font-size: clamp(22px, 2.9vw, 33px);
+  line-height: 1.22;
+  letter-spacing: 0.02em;
+  color: #241a13;
+  text-wrap: balance;
+}
+.trk__count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin: 10px 0 0;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  color: rgba(106, 87, 69, 0.82);
+}
+.trk__count span { white-space: nowrap; }
+.trk__count i { font-style: normal; opacity: 0.55; }
+
+.trk__list {
+  list-style: none;
+  margin: clamp(16px, 2.4vw, 24px) 0 0;
+  padding: clamp(10px, 1.6vw, 16px) 0 0;
+  border-top: 1px solid rgba(36, 26, 19, 0.32);
+  column-count: 2;
+  column-gap: clamp(20px, 3.2vw, 42px);
+}
+.trk__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 6px 0 5px;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  border-bottom: 1px dotted rgba(36, 26, 19, 0.22);
+}
+.trk__n {
+  flex: 0 0 auto;
+  min-width: 2.05em;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--mu-rust);
+  opacity: 0.82;
+}
+.trk__t {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: clamp(14.5px, 1.5vw, 16.5px);
+  line-height: 1.38;
+  letter-spacing: 0.015em;
+  color: #2b1f15;
+}
+.trk__foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: clamp(14px, 2vw, 20px);
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: rgba(90, 66, 42, 0.62);
+}
+
+/* 收起：盖在封套右上角的圆形纸签 */
+.trk__x {
+  position: absolute;
+  top: -15px;
+  right: -13px;
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #fdf7ea 0%, #f3e8d2 58%, #e3d3b4 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 58, 28, 0.22),
+    0 2px 4px rgba(6, 3, 1, 0.45),
+    0 10px 16px -6px rgba(6, 3, 1, 0.6);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transform: scale(0.78) rotate(-30deg);
+  transition: opacity 0.3s ease 0.16s, transform 0.46s var(--ease-out) 0.14s, background 0.25s ease;
+}
+.trk.is-open .trk__x { opacity: 1; transform: none; }
+.trk__x:hover { background: radial-gradient(circle at 34% 26%, #fffaf0 0%, #f6ecd8 60%, #eadcc0 100%); }
+.trk__x:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 58, 28, 0.3),
+    0 0 0 2px #ffe7b8,
+    0 0 0 4px rgba(168, 68, 43, 0.92),
+    0 10px 16px -6px rgba(6, 3, 1, 0.6);
+}
+.trk__x i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  transition: transform 0.42s var(--ease-out);
+}
+.trk__x:hover i { transform: rotate(90deg); }
+.trk__x i::before,
+.trk__x i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 16px;
+  height: 1.7px;
+  border-radius: 2px;
+  background: #5a4230;
+}
+.trk__x i::before { transform: rotate(45deg); }
+.trk__x i::after { transform: rotate(-45deg); }
+
+@media (max-width: 1120px) {
+  .trk__stage { width: min(100%, 640px); }
+  .trk__disc { left: calc(100% - 140px); width: 250px; height: 250px; margin-top: -125px; }
+}
+@media (max-width: 920px) {
+  .trk__stage { width: min(100%, 620px); }
+  .trk__disc { display: none; }
+}
+@media (max-width: 600px) {
+  .trk { padding: 24px 14px; }
+  .trk__stage { width: 100%; }
+  .trk__card { padding: 22px 18px 16px; max-height: calc(100svh - 48px); }
+  .trk__list { column-count: 1; }
+  .trk__cov { width: 74px; box-shadow: 0 0 0 4px #fcf7ec, 0 1px 2px rgba(20, 12, 5, 0.4), 0 8px 14px -7px rgba(20, 12, 5, 0.62); }
+  .trk__k { font-size: 9.5px; letter-spacing: 0.2em; }
+  .trk__k em { font-size: 16px; margin: 0 6px; }
+  .trk__title { margin-top: 5px; }
+  .trk__x { top: -13px; right: -5px; width: 34px; height: 34px; }
+}
+@media (max-width: 760px) {
+  .mw__cue { gap: 5px; }
+}
+@media (max-width: 380px) {
+  .trk__k { font-size: 9px; letter-spacing: 0.14em; }
+  .trk__k em { font-size: 15px; margin: 0 5px; }
+  .trk__count { font-size: 9.5px; letter-spacing: 0.14em; }
+  .trk__cov { width: 64px; }
+  .trk__head { gap: 13px; }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  .trk { padding: 14px 12px; }
+  .trk__card { padding: 16px 15px 12px; max-height: calc(100svh - 28px); }
+  .trk__k { margin-bottom: 6px; }
+  .trk__title { font-size: 19px; margin-top: 4px; }
+  .trk__count { margin-top: 6px; }
+  .trk__list { margin-top: 10px; padding-top: 8px; }
+  .trk__list li { padding: 3.5px 0 3px; }
+  .trk__t { font-size: 14px; line-height: 1.3; }
+  .trk__foot { margin-top: 8px; }
+  .trk__cov { width: 62px; }
+  .trk__x { top: -11px; right: -3px; width: 30px; height: 30px; }
+  .trk__x i { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; }
+  .trk__x i::before, .trk__x i::after { width: 13px; top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trk__veil, .trk__disc, .trk__card, .trk__x, .trk__x i { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+}
+
+/* ============================================================
+   v47 三张专辑点开的曲目单纸：统一为全站灰石 / 奶油手撕纸 + 颗粒纸纹风
+   （三张专辑共用同一张纸，仅唱片唱标保留各自的色调微差）
+   ============================================================ */
+.trk__veil {
+  background: rgba(38, 34, 40, 0.58);
+  -webkit-backdrop-filter: blur(10px) saturate(0.9);
+  backdrop-filter: blur(10px) saturate(0.9);
+}
+.trk__card {
+  border-radius: 0;
+  border: 1px solid rgba(58, 42, 28, 0.42);
+  color: #3a3238;
+  background-color: #f8f2e7;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    url("../img/paper-bg.webp");
+  background-size: 160px 160px, 260px 260px;
+  background-position: 0 0, 0 0;
+  background-repeat: repeat, repeat;
+  background-blend-mode: multiply, normal;
+  box-shadow:
+    2px 3px 0 rgba(124, 36, 28, 0.16),
+    0 10px 24px -12px rgba(20, 16, 24, 0.42);
+}
+.trk__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: url("../img/zine/paper-tooth.webp") 20px 10px / 380px 380px repeat;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+}
+.trk__tape {
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  left: clamp(18px, 4vw, 40px);
+  width: 82px;
+  height: 25px;
+  background: url("../img/q20/tape-blue.webp") center / 100% 100% no-repeat;
+  opacity: 0.86;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.trk__cov {
+  box-shadow:
+    0 0 0 4px #faf6ee,
+    1px 2px 0 rgba(124, 36, 28, 0.12),
+    0 6px 12px -8px rgba(20, 16, 24, 0.36);
+}
+.trk__k, .trk__count { color: #6b5e63; }
+.trk__k em { color: #7c241c; }
+.trk__artist { color: #6d5c63; }
+.trk__title { color: #2c2528; }
+.trk__list { border-top: 1px solid rgba(58, 42, 28, 0.36); }
+.trk__list li { border-bottom: 1px dotted rgba(58, 42, 28, 0.24); }
+.trk__n { color: #7c241c; }
+.trk__t { color: #3a3238; }
+.trk__foot { color: rgba(90, 76, 82, 0.72); }
+.trk__disc {
+  background:
+    radial-gradient(circle at 32% 24%, rgba(248, 242, 231, 0.12) 0%, rgba(248, 242, 231, 0) 44%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(248, 242, 231, 0.05) 0 1px, rgba(0, 0, 0, 0) 1px 4px),
+    radial-gradient(circle at 50% 50%, #3b3539 0%, #262227 52%, #171418 100%);
+  box-shadow:
+    0 0 0 1px rgba(248, 242, 231, 0.12),
+    0 14px 28px -10px rgba(14, 11, 16, 0.45);
+}
+.trk__disc i {
+  background-color: var(--trk-label, #a8492f);
+  background-image:
+    radial-gradient(circle at 50% 50%, #262227 0 6.2%, rgba(0, 0, 0, 0) 6.8%),
+    linear-gradient(135deg, rgba(248, 242, 231, 0.34) 0%, rgba(248, 242, 231, 0) 62%);
+}
+.trk__x {
+  border-radius: 2px 4px 3px 3px;
+  border: 1px solid rgba(36, 26, 30, 0.66);
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 140px 140px,
+    linear-gradient(178deg, #fbf7f1 0%, #efe7df 100%);
+  box-shadow:
+    inset 0 0 0 2px #faf6f1,
+    2px 3px 0 rgba(124, 36, 28, 0.2),
+    0 6px 12px -6px rgba(20, 16, 24, 0.4);
+}
+.trk__x:hover {
+  background:
+    url("../img/zine/grain-fine.png") 0 0 / 140px 140px,
+    linear-gradient(178deg, #fffbf4 0%, #f3ece4 100%);
+}
+.trk__x i::before,
+.trk__x i::after { background: #7c241c; height: 1.6px; }

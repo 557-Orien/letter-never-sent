@@ -1,0 +1,1886 @@
+/* ============================================================
+   best.css — 03｜年度之最 · 私人旧木收藏柜
+   午后房间 + 浅色旧橡木玻璃柜 + 三层陈列的档案纸展品
+   交互：轻点柜门打开 → 自由点选展品，档案纸浮起放大阅读 → 再点放回 → 合上柜门
+   ============================================================ */
+
+/* ---------------- 展厅底色（午后房间，不是旧黄滤镜） ---------------- */
+.hall.is-best {
+  background: #ddd3c1;
+  color: #2f2318;
+  overflow: hidden;
+}
+
+.besthall {
+  --bf-ink: #2c2118;
+  --bf-brown: #5f4b39;
+  --bf-paper: #fbf4e6;
+  --bf-shadow: 36, 22, 10;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--bf-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.besthall [hidden] { display: none !important; }
+.besthall button { -webkit-tap-highlight-color: transparent; }
+
+/* ============================================================
+   1. 房间：抹灰墙、地板、侧面窗光
+   ============================================================ */
+.best__room {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.best__wall {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 19%;
+  background-color: #e6dccb;
+  background-image:
+    url("../img/paper-bg.webp?v=19"),
+    url("../img/texture-wall.webp?v=19"),
+    radial-gradient(95% 85% at 9% 4%, #fbf4e5 0%, #f1e8d7 30%, #e6dac7 56%, #d4c6b1 100%);
+  background-size: 820px 820px, 360px 360px, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat;
+  background-blend-mode: soft-light, soft-light, normal;
+  box-shadow: inset 0 -60px 80px -50px rgba(90, 66, 42, 0.28);
+}
+.best__wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(75% 90% at 92% 86%, rgba(74, 52, 32, 0.26) 0%, rgba(74, 52, 32, 0) 64%);
+}
+
+.best__floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  background-color: #bfab90;
+  background-image:
+    url("../img/paper-bg.webp?v=19"),
+    linear-gradient(180deg, #c9b79d 0%, #bda98d 34%, #a58f73 100%);
+  background-size: 690px 690px, 100% 100%;
+  background-blend-mode: soft-light, normal;
+  box-shadow: inset 0 26px 34px -20px rgba(52, 34, 16, 0.34);
+}
+/* 踢脚线 */
+.best__floor::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -22px;
+  height: 24px;
+  background: linear-gradient(180deg, #efe6d5 0%, #e2d6c2 55%, #cbbba3 100%);
+  box-shadow: 0 3px 5px -1px rgba(60, 40, 20, 0.28), inset 0 1px 0 rgba(255, 252, 244, 0.7);
+}
+
+/* 左侧斜进来的大块窗光（落在墙上） */
+.best__sunpatch {
+  position: absolute;
+  left: -8%;
+  top: 2%;
+  width: 54%;
+  height: 96%;
+  background: linear-gradient(104deg, rgba(255, 248, 232, 0.92) 0%, rgba(255, 246, 226, 0.5) 42%, rgba(255, 246, 226, 0.12) 72%, rgba(255, 246, 226, 0) 100%);
+  clip-path: polygon(0 0, 62% 0, 100% 100%, 20% 100%);
+  filter: blur(30px);
+  mix-blend-mode: screen;
+  opacity: 0.86;
+}
+.best__sunpatch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 0 28%, rgba(120, 94, 66, 0.24) 28% 30.4%, transparent 30.4% 64%, rgba(120, 94, 66, 0.2) 64% 66.2%, transparent 66.2%);
+}
+
+/* 穿过房间的空气光束（压在收藏柜前面一点点，非常轻） */
+.best__beam {
+  position: absolute;
+  left: -10%;
+  top: -10%;
+  width: 68%;
+  height: 118%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(106deg, rgba(255, 247, 230, 0.34) 0%, rgba(255, 243, 219, 0.13) 40%, rgba(255, 243, 219, 0) 72%);
+  clip-path: polygon(0 0, 42% 0, 92% 100%, 28% 100%);
+  filter: blur(22px);
+  mix-blend-mode: screen;
+}
+
+/* 空气里极细的尘埃 */
+.best__motes {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+.best__motes i {
+  position: absolute;
+  left: var(--mx, 30%);
+  top: var(--my, 30%);
+  width: var(--ms, 2.5px);
+  height: var(--ms, 2.5px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 249, 234, 0.98) 0%, rgba(255, 249, 234, 0.6) 40%, rgba(255, 249, 234, 0) 72%);
+  opacity: var(--mo, 0.35);
+  animation: bmote var(--mt, 28s) ease-in-out var(--md, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes bmote {
+  0%   { transform: translate3d(0, 0, 0); opacity: calc(var(--mo, 0.35) * 0.45); }
+  50%  { transform: translate3d(calc(var(--dx, 24px) * 0.55), calc(var(--dy, -36px) * 0.6), 0); opacity: var(--mo, 0.35); }
+  100% { transform: translate3d(var(--dx, 24px), var(--dy, -36px), 0); opacity: calc(var(--mo, 0.35) * 0.35); }
+}
+
+/* ============================================================
+   2. 顶栏：返回 / 声音 / 提示
+   ============================================================ */
+.best__back {
+  position: fixed;
+  top: clamp(12px, 2.2vh, 22px);
+  left: clamp(10px, 2vw, 22px);
+  z-index: 30;
+  padding: 9px 16px 8px;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.2vw, 17px);
+  letter-spacing: 0.08em;
+  color: #5d4a38;
+  background: #fbf4e7;
+  border: 1px solid rgba(160, 128, 98, 0.38);
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(80, 55, 30, 0.12), 0 8px 14px -10px rgba(80, 55, 30, 0.32);
+  transform: rotate(-1.4deg);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.5s, transform 0.35s var(--ease-out), background 0.3s ease;
+}
+.besthall.is-in .best__back { opacity: 1; }
+.best__back:hover,
+.best__back:focus-visible {
+  background: #fffdf7;
+  transform: rotate(0deg) translateY(-1px);
+}
+
+.best__hint {
+  position: fixed;
+  top: clamp(18px, 2.9vh, 30px);
+  left: 50%;
+  z-index: 30;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--f-hand);
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  color: rgba(78, 58, 40, 0.84);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease 1.5s;
+}
+.besthall.is-in .best__hint { opacity: 1; }
+.besthall.is-in .best__hint.is-off { opacity: 0; transition: opacity 0.35s ease; }
+
+.best__closedoor {
+  position: fixed;
+  top: clamp(16px, 2.7vh, 28px);
+  left: 50%;
+  z-index: 31;
+  transform: translateX(-50%);
+  padding: 9px 18px 8px;
+  font-family: var(--f-hand);
+  font-size: clamp(14.5px, 1.15vw, 17px);
+  letter-spacing: 0.13em;
+  color: #4f3c2b;
+  background: rgba(251, 244, 231, 0.86);
+  border: 1px solid rgba(160, 128, 98, 0.34);
+  border-radius: 2px;
+  box-shadow: 0 3px 6px rgba(80, 55, 30, 0.1), 0 10px 16px -10px rgba(80, 55, 30, 0.32);
+  cursor: pointer;
+  transition: color 0.25s ease, background 0.25s ease, transform 0.3s var(--ease-out);
+}
+.best__closedoor:hover,
+.best__closedoor:focus-visible {
+  color: #33251a;
+  background: #fffdf7;
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.best__next {
+  position: fixed;
+  right: clamp(12px, 2.2vw, 26px);
+  bottom: clamp(12px, 2.2vh, 22px);
+  z-index: 31;
+  padding: 10px 20px 9px;
+  font-family: var(--f-hand);
+  font-size: clamp(15px, 1.12vw, 17px);
+  letter-spacing: 0.1em;
+  color: #5b4735;
+  background: #fbf4e7;
+  border: 1px solid rgba(160, 128, 98, 0.36);
+  border-radius: 2px;
+  box-shadow: 0 3px 6px rgba(80, 55, 30, 0.12), 0 10px 16px -10px rgba(80, 55, 30, 0.34);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.8s ease 1.5s, transform 0.8s var(--ease-out) 1.5s, background 0.25s ease;
+}
+.besthall.is-finished .best__next {
+  opacity: 1;
+  transform: none;
+}
+.best__next:hover,
+.best__next:focus-visible {
+  background: #fffdf7;
+}
+
+/* ============================================================
+   3. 收藏柜舞台（固定设计稿尺寸，由 JS 计算 --bs 缩放）
+   ============================================================ */
+.best__view {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  perspective: 3000px;
+  perspective-origin: 50% 42%;
+  pointer-events: none;
+  transition: opacity 1.1s ease 0.12s;
+}
+.besthall.is-in .best__view { opacity: 1; }
+.best__stage {
+  --bs: 0.94;
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 4px);
+  width: 1120px;
+  height: 740px;
+  transform: translate(-50%, -50%) scale(var(--bs));
+  transform-style: preserve-3d;
+  pointer-events: auto;
+}
+
+/* 柜脚落在地板上的影子 */
+.best__ground {
+  position: absolute;
+  left: 50%;
+  bottom: -112px;
+  width: 1280px;
+  height: 190px;
+  transform: translateX(-50%);
+  background: radial-gradient(50% 48% at 48% 46%, rgba(36, 22, 10, 0.56) 0%, rgba(36, 22, 10, 0.3) 40%, rgba(36, 22, 10, 0.08) 66%, rgba(36, 22, 10, 0) 80%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.cab {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* ---- 柜顶线脚与底座 ---- */
+.cab__crown {
+  position: absolute;
+  top: -24px;
+  left: -32px;
+  right: -32px;
+  height: 50px;
+  z-index: 8;
+  transform: translateZ(5px);
+  border-radius: 5px 5px 3px 3px;
+  background-image:
+    linear-gradient(180deg, rgba(255, 246, 226, 0.36) 0%, rgba(255, 246, 226, 0.05) 16%, rgba(40, 24, 10, 0.12) 58%, rgba(40, 24, 10, 0.34) 100%),
+    url("../img/wood-oak-h.webp?v=19");
+  background-size: 100% 100%, 100% 330px;
+  background-position: 0 0, 0 34%;
+  background-repeat: no-repeat, repeat-y;
+  box-shadow:
+    0 2px 0 #927150,
+    0 6px 0 -1px #7c5f41,
+    0 16px 20px -6px rgba(46, 28, 12, 0.46),
+    inset 0 2px 1px rgba(255, 245, 224, 0.62),
+    inset 0 -7px 9px -3px rgba(70, 45, 20, 0.46),
+    inset 3px 0 5px -2px rgba(255, 241, 218, 0.3),
+    inset -4px 0 7px -2px rgba(56, 35, 14, 0.38);
+}
+.cab__crown::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 9px;
+  height: 1px;
+  background: rgba(70, 46, 22, 0.42);
+  box-shadow: 0 1px 0 rgba(255, 240, 214, 0.36);
+}
+.cab__crown::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: linear-gradient(180deg, rgba(50, 30, 12, 0.16), rgba(50, 30, 12, 0.42));
+  border-radius: 0 0 3px 3px;
+}
+
+.cab__plinth {
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  bottom: -18px;
+  height: 36px;
+  z-index: 8;
+  transform: translateZ(5px);
+  border-radius: 2px 2px 4px 4px;
+  background-image:
+    linear-gradient(180deg, rgba(255, 243, 218, 0.4) 0%, rgba(255, 243, 218, 0.04) 20%, rgba(34, 20, 8, 0.16) 60%, rgba(34, 20, 8, 0.44) 100%),
+    url("../img/wood-oak-h.webp?v=19");
+  background-size: 100% 100%, 100% 280px;
+  background-position: 0 0, 0 62%;
+  background-repeat: no-repeat, repeat-y;
+  box-shadow:
+    0 3px 0 #6d5237,
+    0 12px 16px -8px rgba(30, 18, 8, 0.55),
+    inset 0 2px 1px rgba(255, 243, 220, 0.46),
+    inset 0 -6px 8px -3px rgba(46, 28, 12, 0.44),
+    inset 2px 0 0 rgba(255, 239, 212, 0.26),
+    inset -3px 0 6px -2px rgba(44, 26, 10, 0.4);
+}
+.cab__leg {
+  position: absolute;
+  bottom: -56px;
+  width: 62px;
+  height: 46px;
+  z-index: 1;
+  transform: translateZ(-2px);
+  background-image:
+    linear-gradient(90deg, rgba(255, 242, 218, 0.3) 0%, rgba(255, 242, 218, 0) 30%, rgba(34, 20, 8, 0.22) 62%, rgba(30, 18, 8, 0.55) 100%),
+    url("../img/wood-oak-v.webp?v=19");
+  background-size: 100% 100%, 150% auto;
+  background-position: 0 0, 30% 80%;
+  clip-path: polygon(6% 0, 94% 0, 76% 100%, 22% 100%);
+  filter: drop-shadow(0 5px 4px rgba(24, 13, 5, 0.5));
+}
+.cab__leg--l { left: 64px; }
+.cab__leg--r { right: 64px; background-position: 0 0, 74% 30%; }
+
+/* ---- 柜体 ---- */
+.cab__body {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: #a98660;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 36px 46px -26px rgba(38, 22, 9, 0.62),
+    0 18px 26px -18px rgba(38, 22, 9, 0.46),
+    1px 1px 0 rgba(255, 238, 208, 0.22);
+}
+
+/* ---- 柜内 ---- */
+.cab__inside {
+  position: absolute;
+  left: 40px;
+  top: 46px;
+  right: 40px;
+  bottom: 46px;
+  z-index: 2;
+  overflow: hidden;
+  background: #806346;
+  box-shadow: inset 0 0 0 1px rgba(26, 14, 6, 0.8);
+}
+
+.in__back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(90deg, rgba(255, 240, 212, 0.2) 0%, rgba(255, 240, 212, 0.06) 22%, rgba(30, 17, 7, 0.12) 56%, rgba(20, 11, 5, 0.44) 100%),
+    url("../img/wood-oak-back.webp?v=19");
+  background-size: 100% 100%, 104% auto;
+  background-position: 0 0, 34% 38%;
+}
+/* 背板竖拼板缝 */
+.in__back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, rgba(22, 12, 5, 0) 0, rgba(22, 12, 5, 0) 128px, rgba(22, 12, 5, 0.36) 129px, rgba(255, 236, 206, 0.13) 130px, rgba(255, 236, 206, 0.13) 131px, rgba(22, 12, 5, 0) 132px);
+  opacity: 0.9;
+}
+
+.in__side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  z-index: 1;
+  pointer-events: none;
+}
+.in__side--l {
+  left: 0;
+  background:
+    linear-gradient(90deg, rgba(46, 28, 12, 0.72) 0%, rgba(168, 133, 94, 0.42) 46%, rgba(255, 238, 210, 0.12) 100%),
+    url("../img/wood-oak-v.webp?v=19");
+  background-size: 100% 100%, auto 150%;
+  border-right: 1px solid rgba(255, 238, 210, 0.14);
+}
+.in__side--r {
+  right: 0;
+  background:
+    linear-gradient(270deg, rgba(24, 14, 7, 0.82) 0%, rgba(76, 52, 30, 0.55) 55%, rgba(30, 18, 8, 0.12) 100%),
+    url("../img/wood-oak-v.webp?v=19");
+  background-size: 100% 100%, auto 150%;
+  border-left: 1px solid rgba(20, 11, 5, 0.4);
+}
+
+/* 顶部内侧的进深阴影 */
+.in__top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 30px;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(20, 11, 5, 0.62) 0%, rgba(20, 11, 5, 0.3) 42%, rgba(20, 11, 5, 0) 100%);
+}
+
+/* 隔板（带厚度与向下的投影） */
+.in__shelf {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16px;
+  z-index: 3;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(255, 242, 216, 0.46) 0%, rgba(255, 242, 216, 0.08) 18%, rgba(32, 18, 8, 0.16) 46%, rgba(24, 13, 6, 0.5) 100%),
+    url("../img/wood-oak-h.webp?v=19");
+  background-size: 100% 100%, 100% 210px;
+  background-position: 0 0, 0 44%;
+  background-repeat: no-repeat, repeat-y;
+  box-shadow:
+    0 2px 0 rgba(30, 17, 8, 0.55),
+    0 10px 13px -3px rgba(14, 7, 3, 0.62),
+    inset 0 1px 0 rgba(255, 244, 222, 0.5);
+}
+.in__shelf::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 15px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 7, 3, 0.5) 0%, rgba(14, 7, 3, 0.16) 52%, rgba(14, 7, 3, 0) 100%);
+}
+.in__shelf--1 { top: 208px; }
+.in__shelf--2 { top: 424px; background-position: 0 0, 0 72%; }
+
+/* 柜内光：左侧窗光 + 右侧渐暗；开门后更亮一点 */
+.in__light {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background:
+    linear-gradient(102deg, rgba(255, 244, 220, 0.26) 0%, rgba(255, 244, 220, 0.1) 28%, rgba(255, 244, 220, 0) 46%, rgba(18, 10, 5, 0.16) 76%, rgba(14, 8, 4, 0.36) 100%),
+    radial-gradient(58% 72% at 13% 20%, rgba(255, 245, 222, 0.3) 0%, rgba(255, 245, 222, 0) 70%);
+  opacity: 0.78;
+  transition: opacity 1.3s ease;
+}
+.besthall.is-cab-open .in__light { opacity: 1; }
+
+/* 柜内零散旧物 */
+.bprop {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+.bprop--env {
+  left: 468px;
+  top: 500px;
+  width: 176px;
+  height: 104px;
+  transform: rotate(-2.4deg);
+  border-radius: 1px;
+  background: linear-gradient(158deg, #dcc198 0%, #cdae80 60%, #c09e6e 100%);
+  box-shadow: 0 2px 0 rgba(255, 244, 222, 0.24) inset, 0 6px 9px -3px rgba(18, 10, 4, 0.5);
+}
+.bprop--env::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 244, 222, 0.3), rgba(255, 244, 222, 0.02) 70%, rgba(60, 38, 16, 0.14));
+  clip-path: polygon(0 0, 100% 0, 50% 62%);
+  box-shadow: inset 0 -1px 0 rgba(70, 45, 22, 0.4);
+}
+.bprop--env::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58%;
+  height: 1px;
+  background: rgba(72, 46, 22, 0.3);
+  transform: rotate(0.8deg);
+  opacity: 0.7;
+}
+.bprop--env i {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #efe0bd, #bb9a62 55%, #8a6c3d 100%);
+  box-shadow: 0 2px 3px rgba(20, 10, 4, 0.5), inset 0 0 0 1px rgba(70, 46, 20, 0.4);
+  z-index: 2;
+}
+.bprop--env i::before,
+.bprop--env i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 1px;
+  background: rgba(96, 70, 44, 0.7);
+  transform-origin: left center;
+}
+.bprop--env i::before { transform: rotate(-32deg) translateX(-25px); }
+.bprop--env i::after { transform: rotate(148deg) translateX(-25px); }
+
+.bprop--cards {
+  left: 300px;
+  top: 352px;
+  width: 122px;
+  height: 58px;
+  transform: rotate(-3deg);
+}
+.bprop--cards i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 1px;
+  background: linear-gradient(160deg, #f4ead6, #e5d6bc);
+  box-shadow: 0 1px 0 rgba(255, 250, 238, 0.5) inset, 0 4px 7px -2px rgba(18, 10, 4, 0.42);
+}
+.bprop--cards i:nth-child(1) { transform: rotate(5deg) translate(5px, 2px); background: #d9c7a6; }
+.bprop--cards i:nth-child(2) { transform: rotate(-3deg) translate(-4px, 4px); background: #e9dcc4; }
+.bprop--cards i:nth-child(3) {
+  background-image:
+    repeating-linear-gradient(180deg, rgba(70, 86, 96, 0) 0, rgba(70, 86, 96, 0) 8px, rgba(70, 86, 96, 0.18) 8px, rgba(70, 86, 96, 0.18) 9px),
+    linear-gradient(160deg, #f6eedc, #eadcc4);
+}
+
+/* ============================================================
+   4. 木框与玻璃柜门
+   ============================================================ */
+.cab__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.cf {
+  position: absolute;
+  display: block;
+  background-repeat: no-repeat, repeat;
+}
+.cf--l {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  background-image: linear-gradient(90deg, rgba(255, 243, 220, 0.32) 0%, rgba(255, 243, 220, 0.02) 38%, rgba(34, 20, 8, 0.1) 72%, rgba(30, 17, 7, 0.3) 100%), url("../img/wood-oak-v.webp?v=19");
+  background-size: 100% 100%, 210px 100%;
+  background-position: 0 0, 10% 42%;
+  box-shadow:
+    inset 2px 0 0 rgba(255, 243, 218, 0.44),
+    inset -5px 0 7px -3px rgba(54, 33, 13, 0.55),
+    inset -1px 0 0 rgba(40, 24, 10, 0.6),
+    1px 0 0 rgba(255, 239, 212, 0.16);
+}
+.cf--r {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  background-image: linear-gradient(270deg, rgba(255, 243, 220, 0.2) 0%, rgba(255, 243, 220, 0.02) 34%, rgba(24, 14, 7, 0.16) 72%, rgba(24, 14, 7, 0.36) 100%), url("../img/wood-oak-v.webp?v=19");
+  background-size: 100% 100%, 210px 100%;
+  background-position: 0 0, 72% 24%;
+  box-shadow:
+    inset -2px 0 0 rgba(255, 238, 210, 0.22),
+    inset 6px 0 9px -4px rgba(40, 24, 10, 0.62),
+    inset 1px 0 0 rgba(255, 239, 212, 0.2),
+    -1px 0 0 rgba(30, 18, 8, 0.55);
+}
+.cf--t {
+  left: 38px;
+  right: 38px;
+  top: 0;
+  height: 46px;
+  background-image: linear-gradient(180deg, rgba(255, 243, 220, 0.26) 0%, rgba(255, 243, 220, 0.02) 34%, rgba(34, 20, 8, 0.14) 74%, rgba(30, 17, 7, 0.3) 100%), url("../img/wood-oak-h.webp?v=19");
+  background-size: 100% 100%, 100% 170px;
+  background-position: 0 0, 0 26%;
+  border-radius: 2px 2px 0 0;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 245, 222, 0.52),
+    inset 0 -7px 8px -4px rgba(44, 26, 10, 0.58),
+    0 1px 0 rgba(36, 21, 9, 0.5),
+    inset 3px 0 4px -2px rgba(255, 239, 212, 0.24),
+    inset -4px 0 6px -2px rgba(40, 24, 10, 0.34);
+}
+.cf--b {
+  left: 38px;
+  right: 38px;
+  bottom: 0;
+  height: 46px;
+  background-image: linear-gradient(180deg, rgba(255, 243, 220, 0.2) 0%, rgba(255, 243, 220, 0.02) 34%, rgba(34, 20, 8, 0.16) 74%, rgba(30, 17, 7, 0.34) 100%), url("../img/wood-oak-h.webp?v=19");
+  background-size: 100% 100%, 100% 170px;
+  background-position: 0 0, 0 76%;
+  border-radius: 0 0 2px 2px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 242, 218, 0.4),
+    inset 0 -5px 7px -3px rgba(38, 22, 9, 0.48),
+    0 -1px 0 rgba(30, 18, 8, 0.52),
+    inset 3px 0 4px -2px rgba(255, 239, 212, 0.2),
+    inset -4px 0 6px -2px rgba(40, 24, 10, 0.32);
+}
+/* 框与开口之间的倒角暗线 */
+.cab__frame::after {
+  content: "";
+  position: absolute;
+  left: 40px;
+  top: 46px;
+  right: 40px;
+  bottom: 46px;
+  box-shadow:
+    inset 0 0 0 1px rgba(28, 16, 7, 0.88),
+    inset 0 0 0 3px rgba(250, 230, 196, 0.2),
+    inset 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- 柜门（门框四边为实木，中间留空给玻璃，玻璃后才是柜内） ---- */
+.cab__door {
+  position: absolute;
+  top: 46px;
+  width: 520px;
+  height: 648px;
+  z-index: 7;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transform-style: preserve-3d;
+  -webkit-backface-visibility: visible;
+  backface-visibility: visible;
+  will-change: transform;
+  transition: transform 1.5s cubic-bezier(0.32, 0.72, 0.18, 1);
+}
+.cab__door--l {
+  left: 40px;
+  transform: translateZ(9px) rotateY(0deg);
+  transform-origin: left center;
+}
+.cab__door--r {
+  right: 40px;
+  transform: translateZ(9px) rotateY(0deg);
+  transform-origin: right center;
+}
+.cab__door:focus-visible { outline: none; }
+.cab__door:focus-visible .door__glass {
+  box-shadow:
+    inset 0 0 0 2px rgba(44, 27, 12, 0.62),
+    inset 0 0 0 4px rgba(255, 241, 214, 0.2),
+    0 0 0 2px rgba(252, 244, 228, 0.92),
+    0 0 14px 2px rgba(255, 244, 220, 0.4);
+}
+
+.besthall.is-cab-open .cab__door--l { transform: translateZ(9px) rotateY(-100deg); }
+.besthall.is-cab-open .cab__door--r { transform: translateZ(9px) rotateY(100deg); transition-delay: 0.05s; }
+
+/* 门框四边 */
+.df {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  background-repeat: no-repeat, repeat;
+}
+.df--l,
+.df--r { top: 0; bottom: 0; width: 38px; background-size: 100% 100%, 200px 100%; }
+.df--t,
+.df--b { left: 38px; right: 38px; height: 40px; background-size: 100% 100%, 100% 150px; }
+.df--b { height: 48px; }
+
+/* 左门 */
+.cab__door--l .df--l {
+  left: 0;
+  background-image: linear-gradient(90deg, rgba(255, 244, 224, 0.34) 0%, rgba(255, 244, 224, 0.04) 36%, rgba(34, 20, 8, 0.1) 72%, rgba(30, 17, 7, 0.34) 100%), url("../img/wood-oak-v.webp?v=19");
+  background-position: 0 0, 8% 46%;
+  box-shadow: inset 2px 0 0 rgba(255, 246, 226, 0.5), inset -4px 0 6px -2px rgba(42, 25, 9, 0.5), -3px 2px 7px rgba(26, 15, 7, 0.4);
+}
+.cab__door--l .df--r {
+  right: 0;
+  background-image: linear-gradient(270deg, rgba(255, 244, 224, 0.26) 0%, rgba(255, 244, 224, 0.03) 36%, rgba(34, 20, 8, 0.12) 72%, rgba(30, 17, 7, 0.36) 100%), url("../img/wood-oak-v.webp?v=19");
+  background-position: 0 0, 56% 22%;
+  box-shadow: inset -1px 0 0 rgba(255, 242, 216, 0.34), inset 3px 0 5px -2px rgba(42, 25, 9, 0.42);
+}
+.cab__door--l .df--t {
+  top: 0;
+  background-image: linear-gradient(180deg, rgba(255, 244, 224, 0.32) 0%, rgba(255, 244, 224, 0.03) 32%, rgba(34, 20, 8, 0.14) 74%, rgba(30, 17, 7, 0.32) 100%), url("../img/wood-oak-h.webp?v=19");
+  background-position: 0 0, 12% 22%;
+  box-shadow: inset 0 2px 0 rgba(255, 246, 226, 0.5), inset 0 -4px 6px -2px rgba(42, 25, 9, 0.46), 0 -2px 5px rgba(26, 15, 7, 0.3);
+}
+.cab__door--l .df--b {
+  bottom: 0;
+  background-image: linear-gradient(180deg, rgba(255, 244, 224, 0.24) 0%, rgba(255, 244, 224, 0.02) 30%, rgba(34, 20, 8, 0.16) 72%, rgba(30, 17, 7, 0.38) 100%), url("../img/wood-oak-h.webp?v=19");
+  background-position: 0 0, 34% 76%;
+  box-shadow: inset 0 -2px 0 rgba(255, 240, 214, 0.28), inset 0 4px 6px -2px rgba(42, 25, 9, 0.42);
+}
+
+/* 右门 */
+.cab__door--r .df--l {
+  left: 0;
+  background-image: linear-gradient(90deg, rgba(255, 244, 224, 0.3) 0%, rgba(255, 244, 224, 0.03) 36%, rgba(34, 20, 8, 0.12) 72%, rgba(30, 17, 7, 0.36) 100%), url("../img/wood-oak-v.webp?v=19");
+  background-position: 0 0, 28% 34%;
+  box-shadow: inset 1px 0 0 rgba(255, 242, 216, 0.3), inset -3px 0 5px -2px rgba(42, 25, 9, 0.42);
+}
+.cab__door--r .df--r {
+  right: 0;
+  background-image: linear-gradient(90deg, rgba(255, 244, 224, 0.26) 0%, rgba(255, 244, 224, 0.03) 36%, rgba(34, 20, 8, 0.14) 72%, rgba(30, 17, 7, 0.4) 100%), url("../img/wood-oak-v.webp?v=19");
+  background-position: 0 0, 84% 62%;
+  box-shadow: inset -2px 0 0 rgba(255, 240, 214, 0.22), inset 4px 0 6px -2px rgba(36, 21, 9, 0.52), 3px 2px 7px rgba(26, 15, 7, 0.4);
+}
+.cab__door--r .df--t {
+  top: 0;
+  background-image: linear-gradient(180deg, rgba(255, 244, 224, 0.26) 0%, rgba(255, 244, 224, 0.02) 32%, rgba(34, 20, 8, 0.16) 74%, rgba(30, 17, 7, 0.34) 100%), url("../img/wood-oak-h.webp?v=19");
+  background-position: 0 0, 58% 52%;
+  box-shadow: inset 0 2px 0 rgba(255, 244, 222, 0.4), inset 0 -4px 6px -2px rgba(42, 25, 9, 0.48), 0 -2px 5px rgba(26, 15, 7, 0.3);
+}
+.cab__door--r .df--b {
+  bottom: 0;
+  background-image: linear-gradient(180deg, rgba(255, 244, 224, 0.2) 0%, rgba(255, 244, 224, 0.02) 30%, rgba(34, 20, 8, 0.18) 72%, rgba(30, 17, 7, 0.42) 100%), url("../img/wood-oak-h.webp?v=19");
+  background-position: 0 0, 84% 36%;
+  box-shadow: inset 0 -2px 0 rgba(255, 240, 214, 0.2), inset 0 4px 6px -2px rgba(42, 25, 9, 0.44);
+}
+
+/* 玻璃：部分透明、部分反光，压着柜内但不遮住展品 */
+.door__glass {
+  position: absolute;
+  left: 38px;
+  right: 38px;
+  top: 40px;
+  bottom: 48px;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  border-radius: 1px;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, rgba(255, 253, 246, 0.24) 0%, rgba(255, 252, 243, 0.1) 10%, rgba(255, 252, 243, 0) 22%, rgba(255, 252, 243, 0) 58%, rgba(255, 252, 243, 0.07) 66%, rgba(255, 252, 243, 0) 76%),
+    linear-gradient(175deg, rgba(200, 224, 220, 0.1) 0%, rgba(230, 230, 214, 0.04) 45%, rgba(186, 206, 202, 0.09) 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(44, 27, 12, 0.62),
+    inset 0 0 0 4px rgba(255, 241, 214, 0.16),
+    inset 0 12px 18px -6px rgba(18, 10, 5, 0.34),
+    inset 0 -10px 16px -6px rgba(18, 10, 5, 0.24),
+    inset 10px 0 16px -6px rgba(18, 10, 5, 0.2),
+    inset -8px 0 14px -6px rgba(18, 10, 5, 0.2),
+    0 0 0 1px rgba(28, 16, 8, 0.44);
+}
+/* 斜着的一道窗光反射，会随柜门打开而转开、变淡 */
+.door__glass::before {
+  content: "";
+  position: absolute;
+  left: -34%;
+  top: -14%;
+  width: 172%;
+  height: 54%;
+  background: linear-gradient(102deg, rgba(255, 253, 245, 0) 0%, rgba(255, 252, 242, 0.3) 26%, rgba(255, 252, 242, 0.11) 44%, rgba(255, 252, 242, 0) 62%);
+  transform: rotate(-17deg);
+  opacity: 0.92;
+  transition: transform 1.45s cubic-bezier(0.32, 0.72, 0.18, 1), opacity 1.2s ease;
+}
+.door__glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 11%, rgba(255, 255, 255, 0) 86%, rgba(255, 246, 232, 0.1) 100%),
+    radial-gradient(120% 44% at 76% 0%, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0) 62%);
+  mix-blend-mode: screen;
+}
+.cab__door--r .door__glass::before {
+  left: -10%;
+  top: -8%;
+  transform: rotate(-13deg) scaleX(-1);
+  opacity: 0.78;
+}
+.besthall.is-cab-open .door__glass::before {
+  transform: rotate(-25deg) translateX(24%);
+  opacity: 0.26;
+}
+.besthall.is-cab-open .cab__door--r .door__glass::before {
+  transform: rotate(-21deg) translateX(24%) scaleX(-1);
+  opacity: 0.2;
+}
+
+/* 小铜把手 */
+.door__knob {
+  position: absolute;
+  top: 47%;
+  z-index: 3;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #f8e9c0 0%, #cba869 40%, #806232 78%, #5a421f 100%);
+  box-shadow:
+    0 2px 3px rgba(18, 9, 4, 0.56),
+    0 0 0 1px rgba(68, 48, 20, 0.55),
+    inset 0 -1px 2px rgba(56, 38, 10, 0.6);
+}
+.cab__door--l .door__knob { right: 10px; }
+.cab__door--r .door__knob { left: 10px; }
+
+/* 小铜合页 */
+.door__hinge {
+  position: absolute;
+  z-index: 3;
+  width: 9px;
+  height: 34px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7e6136 0%, #d9bb80 46%, #8a6b3c 100%);
+  box-shadow: 0 2px 3px rgba(18, 9, 4, 0.5), inset 0 1px 0 rgba(255, 238, 204, 0.5);
+}
+.door__hinge--t { top: 96px; }
+.door__hinge--b { bottom: 96px; }
+.cab__door--l .door__hinge { left: -7px; }
+.cab__door--r .door__hinge { right: -7px; }
+
+/* ============================================================
+   5. 展品：档案纸、标签与挂件
+   ============================================================ */
+.bitem {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  z-index: 4;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bf-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transform: rotate(var(--r, 0deg));
+  transition: transform 0.5s var(--ease-out), opacity 0.34s ease;
+  touch-action: manipulation;
+}
+.besthall:not(.is-cab-open) .bitem { pointer-events: none; }
+.bitem:hover,
+.bitem:focus-visible {
+  transform: rotate(0deg) translateY(-5px);
+  z-index: 5;
+  outline: none;
+}
+.bitem:focus-visible .bsheet {
+  box-shadow:
+    inset 0 0 0 2px rgba(172, 112, 62, 0.86),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 2px 2px rgba(20, 10, 4, 0.35),
+    0 12px 18px -6px rgba(18, 10, 4, 0.55);
+}
+.bitem.is-away {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 取出的展品（小尺寸里按比例放大） */
+.bsheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 1px;
+  color: var(--bf-ink);
+  background-color: #f2e8d6;
+  box-shadow:
+    inset 0 0 0 1px rgba(86, 62, 38, 0.17),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 1px rgba(18, 10, 4, 0.36),
+    0 6px 10px -4px rgba(16, 9, 4, 0.5),
+    0 14px 20px -12px rgba(16, 9, 4, 0.46);
+}
+.bsheet__tex {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: url("../img/kw-paper.webp?v=19") 0 0 / 300px 300px repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.82;
+  pointer-events: none;
+  z-index: 1;
+}
+/* 纸面左上来光、右下略暗 */
+.bsheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(104deg, rgba(255, 247, 228, 0.3) 0%, rgba(255, 247, 228, 0) 34%, rgba(36, 22, 10, 0.1) 100%);
+}
+.bsheet__in {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+}
+.bsheet__in > * { position: relative; z-index: 1; }
+
+/* 档案标签：只写年度之最名称的小纸条 */
+.btag {
+  position: absolute;
+  left: 5px;
+  bottom: -10px;
+  z-index: 7;
+  display: inline-block;
+  padding: 4px 7px 3px;
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: 9.5px;
+  line-height: 1;
+  letter-spacing: 0.13em;
+  white-space: nowrap;
+  color: #382b1f;
+  background: linear-gradient(180deg, #fcf7ec 0%, #f0e6d2 100%);
+  box-shadow:
+    0 1px 2px rgba(18, 10, 4, 0.36),
+    inset 0 0 0 1px rgba(118, 88, 58, 0.22),
+    inset 2px 0 0 rgba(160, 110, 80, 0.46);
+  transform: rotate(-1.4deg);
+  pointer-events: none;
+}
+.btag--right {
+  left: auto;
+  right: 4px;
+  transform: rotate(1.2deg);
+}
+.btag--center {
+  left: 50%;
+  transform: translateX(-50%) rotate(-1deg);
+}
+
+/* 胶带 / 图钉 / 金属夹 / 挂绳 */
+.btape {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  z-index: 8;
+  display: block;
+  width: 40px;
+  height: 13px;
+  background: linear-gradient(180deg, rgba(238, 224, 196, 0.82) 0%, rgba(222, 204, 172, 0.7) 100%);
+  box-shadow: 0 1px 2px rgba(16, 9, 4, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  opacity: 0.92;
+  clip-path: polygon(0 10%, 4% 0, 97% 5%, 100% 90%, 95% 100%, 3% 96%);
+  pointer-events: none;
+}
+.btape--city { transform: translateX(-50%) rotate(-3deg); }
+.btape--sakura {
+  left: 22%;
+  top: -7px;
+  width: 34px;
+  background: linear-gradient(180deg, rgba(240, 210, 208, 0.86) 0%, rgba(226, 186, 186, 0.7) 100%);
+  transform: rotate(-28deg);
+}
+.btape--tea {
+  top: -6px;
+  width: 36px;
+  background: linear-gradient(180deg, rgba(233, 216, 184, 0.86) 0%, rgba(214, 192, 156, 0.72) 100%);
+  transform: translateX(-50%) rotate(2.4deg);
+}
+.btape--pink {
+  left: 58%;
+  top: -6px;
+  width: 42px;
+  background: linear-gradient(180deg, rgba(240, 198, 196, 0.86) 0%, rgba(226, 172, 170, 0.72) 100%);
+  transform: rotate(-2.6deg);
+}
+
+.bpin {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  z-index: 9;
+  display: block;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f8e9c0 0%, #c6a060 46%, #7a5c30 100%);
+  box-shadow: 0 2px 2px rgba(16, 9, 4, 0.5), 0 0 0 1px rgba(66, 46, 18, 0.5);
+  pointer-events: none;
+}
+
+.bclip {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  z-index: 9;
+  display: block;
+  width: 30px;
+  height: 22px;
+  margin-left: -15px;
+  transform: rotate(-1.2deg);
+  pointer-events: none;
+}
+.bclip::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 0;
+  height: 12px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #c1bbae 0%, #837d72 52%, #5b564d 100%);
+  box-shadow: 0 1px 2px rgba(16, 9, 4, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+.bclip::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: -7px;
+  height: 12px;
+  border: 1.6px solid #6b655b;
+  border-bottom-color: transparent;
+  border-radius: 7px 7px 0 0;
+  opacity: 0.9;
+}
+.bclip--small {
+  width: 24px;
+  margin-left: -12px;
+  top: -8px;
+}
+.bclip--small::before { left: 3px; right: 3px; height: 10px; }
+.bclip--small::after { left: 7px; right: 7px; top: -6px; height: 10px; }
+
+.bstring {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  display: block;
+  width: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(82, 62, 42, 0.75) 0%, rgba(122, 96, 66, 0.9) 100%);
+}
+.bstring--store {
+  top: -16px;
+  height: 19px;
+  margin-left: -0.75px;
+  transform: rotate(-2deg);
+  transform-origin: bottom center;
+}
+
+/* 需要按真实轮廓投影的两件（小票撕口、吊牌切角） */
+.bitem--store,
+.bitem--beads {
+  filter: drop-shadow(0 2px 1px rgba(18, 10, 4, 0.34)) drop-shadow(0 6px 7px rgba(18, 10, 4, 0.42));
+}
+
+/* ============================================================
+   6. 八件展品（位置、纸色、版式）
+   ============================================================ */
+
+/* ---- 01 年度风景：樱花盛开的武大（竖书签） ---- */
+.bitem--sakura { --x: 84px; --y: 18px; --w: 118px; --h: 186px; --r: -2.2deg; }
+.bsheet--sakura {
+  background: linear-gradient(152deg, #f8e8e4 0%, #f1d6d5 58%, #e9c8c9 100%);
+}
+.bsheet--sakura::before {
+  content: "";
+  position: absolute;
+  top: 10cqw;
+  bottom: 10cqw;
+  right: 25cqw;
+  z-index: 2;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(126, 72, 78, 0) 0%, rgba(126, 72, 78, 0.38) 12%, rgba(126, 72, 78, 0.38) 88%, rgba(126, 72, 78, 0) 100%);
+}
+.bsheet__blossom {
+  position: absolute;
+  left: 11cqw;
+  top: 33cqw;
+  width: 33cqw;
+  height: 33cqw;
+  z-index: 2;
+  color: rgba(188, 108, 118, 0.46);
+  transform: rotate(-10deg);
+}
+.bsheet--sakura .bsheet__in {
+  flex-direction: row;
+  padding: 11cqw 11cqw 12cqw 10cqw;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+.bsheet--sakura .bsheet__name {
+  writing-mode: vertical-rl;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: 10.4cqw;
+  line-height: 1.08;
+  letter-spacing: 0.16em;
+  color: #5d3338;
+}
+.bsheet__emoji {
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 0.74em;
+  letter-spacing: 0;
+  margin-top: 0.34em;
+}
+
+/* ---- 02 年度城市：青岛（横版明信片） ---- */
+.bitem--city { --x: 340px; --y: 46px; --w: 212px; --h: 136px; --r: -1.8deg; }
+.bsheet--city {
+  background: linear-gradient(158deg, #f6efdf 0%, #eee2cc 62%, #e7d8be 100%);
+}
+.bsheet--city::before {
+  content: "";
+  position: absolute;
+  inset: 5.5cqw;
+  z-index: 2;
+  border: 1px solid rgba(64, 98, 100, 0.44);
+  pointer-events: none;
+}
+.bsheet--city .bsheet__in {
+  padding: 6.6cqw 8cqw 7cqw;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.bsheet--city .bsheet__name {
+  display: block;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: 29cqw;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: #213c44;
+  margin-top: 1.5cqw;
+  text-shadow: 0 0.3cqw 0 rgba(255, 255, 255, 0.4);
+}
+.bsheet__bang {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 0.58em;
+  color: #9c3b32;
+  margin-left: 0.04em;
+}
+.bsheet--city .bsheet__lat {
+  display: block;
+  margin-top: 1.6cqw;
+  font-family: var(--f-italic);
+  font-size: 7.4cqw;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  color: rgba(42, 72, 78, 0.72);
+}
+.bsheet__waves {
+  display: block;
+  width: 36cqw;
+  height: auto;
+  margin-top: 2.2cqw;
+  color: rgba(56, 106, 114, 0.5);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+/* ---- 03 年度最佳临时起意：青岛 solo trip（折过的旅行纸） ---- */
+.bitem--trip { --x: 700px; --y: 54px; --w: 226px; --h: 126px; --r: 2.2deg; }
+.bsheet--trip {
+  background: linear-gradient(152deg, #f3e9d5 0%, #e8d6b8 62%, #dfc9a6 100%);
+}
+.bsheet__folds {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgba(70, 48, 26, 0) 32.5%, rgba(70, 48, 26, 0.26) 33%, rgba(255, 250, 235, 0.36) 33.4%, rgba(255, 250, 235, 0) 34.2%,
+    rgba(70, 48, 26, 0) 65.5%, rgba(70, 48, 26, 0.26) 66%, rgba(255, 250, 235, 0.36) 66.4%, rgba(255, 250, 235, 0) 67.2%);
+}
+.bsheet--trip .bsheet__in {
+  padding: 9cqw 9cqw 8cqw 10cqw;
+  justify-content: center;
+}
+.bsheet__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+.bsheet--trip .bsheet__name {
+  display: block;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: 27cqw;
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  color: #25343c;
+  white-space: nowrap;
+}
+.bsheet__sub {
+  display: block;
+  margin-top: 1.6cqw;
+  margin-left: 1cqw;
+  font-family: var(--f-italic);
+  font-size: 13.5cqw;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  color: #7a4a3a;
+}
+.bsheet__stamp {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 21cqw;
+  height: 21cqw;
+  margin-right: 1cqw;
+  border: 0.5cqw solid rgba(162, 60, 50, 0.74);
+  border-radius: 50%;
+  color: rgba(158, 56, 46, 0.86);
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 5.7cqw;
+  line-height: 1.24;
+  letter-spacing: 0.06em;
+  text-align: center;
+  transform: rotate(-9deg);
+}
+.bsheet__stamp::before {
+  content: "";
+  position: absolute;
+  inset: 0.72cqw;
+  border: 0.28cqw solid rgba(162, 60, 50, 0.58);
+  border-radius: 50%;
+}
+
+/* ---- 04 年度软件：微信（小方纸 + 金属夹） ---- */
+.bitem--wechat { --x: 96px; --y: 246px; --w: 140px; --h: 146px; --r: -1.5deg; }
+.bsheet--wechat {
+  background: linear-gradient(158deg, #ebf0e5 0%, #dce6d8 56%, #d1dfd0 100%);
+}
+.bsheet--wechat .bsheet__in {
+  padding: 15cqw 9cqw 8cqw;
+  align-items: center;
+  text-align: center;
+}
+.bsheet--wechat .bsheet__name {
+  display: block;
+  margin-top: 4cqw;
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 27cqw;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  text-indent: 0.08em;
+  color: #2c3a31;
+}
+.bsheet__rule {
+  display: block;
+  width: 22cqw;
+  height: 1px;
+  margin: 4.2cqw 0 4.2cqw;
+  background: rgba(58, 84, 68, 0.4);
+}
+.bsheet--wechat .bsheet__note {
+  display: block;
+  font-family: var(--f-note);
+  font-size: 10.3cqw;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #3c483a;
+}
+
+/* ---- 05 年度最常去的店：枫园711（挂着的长小票） ---- */
+.bitem--store { --x: 448px; --y: 236px; --w: 94px; --h: 178px; --r: 1.2deg; }
+.bsheet--store {
+  background: linear-gradient(176deg, #faf6ed 0%, #f2eadb 62%, #ebe0cd 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 97.6%, 96% 100%, 92% 97.6%, 88% 100%, 84% 97.6%, 80% 100%, 76% 97.6%, 72% 100%, 68% 97.6%, 64% 100%, 60% 97.6%, 56% 100%, 52% 97.6%, 48% 100%, 44% 97.6%, 40% 100%, 36% 97.6%, 32% 100%, 28% 97.6%, 24% 100%, 20% 97.6%, 16% 100%, 12% 97.6%, 8% 100%, 4% 97.6%, 0 100%);
+  box-shadow: none;
+}
+.bsheet--store .bsheet__in {
+  padding: 18cqw 7cqw 9cqw;
+  align-items: center;
+  text-align: center;
+}
+.bsheet--store .bsheet__kicker {
+  display: block;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 6.3cqw;
+  line-height: 1;
+  letter-spacing: 0.13em;
+  color: rgba(72, 60, 48, 0.56);
+}
+.bsheet--store .bsheet__name {
+  display: block;
+  margin-top: 5cqw;
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 19.5cqw;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: #2d2823;
+  white-space: nowrap;
+}
+.bsheet__num {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.02em;
+  margin-left: 0.06em;
+}
+.bsheet__dash {
+  display: block;
+  width: 74%;
+  height: 0;
+  margin: 6cqw 0 5.5cqw;
+  border-top: 1px dashed rgba(72, 60, 48, 0.48);
+}
+.bsheet__dash--b { margin: 6cqw 0 4.5cqw; }
+.bsheet--store .bsheet__note {
+  display: block;
+  font-family: var(--f-note);
+  font-size: 11.4cqw;
+  line-height: 1.48;
+  color: #40362c;
+  white-space: nowrap;
+}
+.bsheet__foot {
+  display: block;
+  margin-top: auto;
+  margin-bottom: 2.5cqw;
+  font-family: var(--f-mono);
+  font-size: 6.6cqw;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  color: rgba(72, 60, 48, 0.46);
+}
+
+/* ---- 06 年度小物件：20几个拼豆（牛皮纸吊牌 + 豆袋） ---- */
+.bitem--beads { --x: 736px; --y: 248px; --w: 150px; --h: 158px; --r: 2.4deg; }
+.bsheet--beads {
+  background: linear-gradient(152deg, #dec49d 0%, #d1b287 55%, #c3a173 100%);
+  clip-path: polygon(11% 0, 89% 0, 100% 11%, 100% 100%, 0 100%, 0 11%);
+  box-shadow: none;
+}
+.bsheet__hole {
+  position: absolute;
+  top: 5.4cqw;
+  left: 50%;
+  z-index: 2;
+  display: block;
+  width: 5.6cqw;
+  height: 5.6cqw;
+  margin-left: -2.8cqw;
+  border-radius: 50%;
+  background: #35241a;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 0 0.7cqw rgba(255, 240, 215, 0.44), 0 0 0 1.5cqw rgba(90, 62, 34, 0.28);
+}
+.bsheet--beads .bsheet__in {
+  padding: 15cqw 9cqw 8.5cqw;
+  align-items: center;
+  text-align: center;
+}
+.bsheet--beads .bsheet__name {
+  display: block;
+  margin-top: 3.4cqw;
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 14.2cqw;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #3a2a1b;
+  white-space: nowrap;
+}
+.bsheet--beads .bsheet__note {
+  display: block;
+  margin-top: 2.4cqw;
+  font-family: var(--f-note);
+  font-size: 11cqw;
+  line-height: 1.4;
+  color: #4a3523;
+  white-space: nowrap;
+}
+.bsheet__beadbox {
+  position: relative;
+  display: block;
+  width: 76%;
+  height: 25cqw;
+  margin-top: auto;
+  border-radius: 1.6cqw;
+  background: linear-gradient(160deg, rgba(255, 252, 244, 0.32) 0%, rgba(255, 252, 244, 0.08) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(88, 58, 28, 0.24),
+    inset 0 1px 0 rgba(255, 252, 242, 0.42),
+    0 1px 2px rgba(40, 24, 10, 0.24);
+}
+.bsheet__bead {
+  position: absolute;
+  left: var(--bx, 10%);
+  top: var(--by, 30%);
+  display: block;
+  width: 10.4cqw;
+  height: 10.4cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(66, 42, 22, 0.62) 0 13%, var(--bc, #d99) 15% 58%, rgba(70, 44, 20, 0.3) 100%);
+  box-shadow: 0 0.8cqw 1.2cqw rgba(40, 24, 8, 0.3), inset 0 0 0 0.55cqw rgba(255, 255, 255, 0.18);
+  transform: rotate(var(--br, 0deg));
+}
+
+/* ---- 07 年度饮品：三得利乌龙茶（茶色竖标签） ---- */
+.bitem--tea { --x: 150px; --y: 445px; --w: 116px; --h: 186px; --r: -1.8deg; }
+.bsheet--tea {
+  background: linear-gradient(150deg, #f0dab6 0%, #e5c796 55%, #d8b581 100%);
+}
+.bsheet__ring {
+  position: absolute;
+  right: -8cqw;
+  bottom: 13cqw;
+  z-index: 2;
+  display: block;
+  width: 34cqw;
+  height: 34cqw;
+  border-radius: 50%;
+  border: 1.4cqw solid rgba(120, 76, 36, 0.14);
+  box-shadow: inset 0 0 0 0.8cqw rgba(120, 76, 36, 0.06), 0 0 0 0.8cqw rgba(120, 76, 36, 0.05);
+}
+.bsheet--tea .bsheet__in {
+  padding: 12cqw 10cqw 10cqw;
+  justify-content: space-between;
+}
+.bsheet--tea .bsheet__name {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4cqw;
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: 21.5cqw;
+  line-height: 1.18;
+  letter-spacing: 0.06em;
+  color: #402c18;
+}
+.bsheet--tea .bsheet__name span:last-child { margin-left: 0.12em; }
+.bsheet--tea .bsheet__note {
+  display: block;
+  margin-left: 2cqw;
+  margin-bottom: 2cqw;
+  font-family: var(--f-note);
+  font-size: 13.2cqw;
+  line-height: 1.2;
+  color: #4b341d;
+  transform: rotate(-3.5deg);
+  transform-origin: left bottom;
+}
+
+/* ---- 08 年度食物：柚见鲜茶的冰淇淋（奶油色方纸） ---- */
+.bitem--icecream { --x: 690px; --y: 468px; --w: 162px; --h: 152px; --r: 1.8deg; }
+.bsheet--icecream {
+  background: linear-gradient(156deg, #faeee4 0%, #f4ded4 58%, #eed1c7 100%);
+}
+.bsheet--icecream .bsheet__in {
+  padding: 11cqw 9cqw 9cqw;
+  justify-content: center;
+  align-items: flex-start;
+}
+.bsheet--icecream .bsheet__name {
+  display: flex;
+  flex-direction: column;
+}
+.bsheet__name small {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: 15cqw;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  color: #5a3b36;
+}
+.bsheet__name b {
+  margin-top: 1cqw;
+  font-family: var(--f-hand);
+  font-weight: 400;
+  font-size: 26cqw;
+  line-height: 1.02;
+  letter-spacing: 0.05em;
+  color: #8a4038;
+}
+
+/* ============================================================
+   7. 取出的档案纸：阅读层
+   ============================================================ */
+.best__veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: radial-gradient(84% 86% at 50% 46%, rgba(30, 19, 10, 0.34) 0%, rgba(20, 12, 6, 0.58) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+.besthall.is-reading .best__veil {
+  opacity: 1;
+  pointer-events: auto;
+}
+.besthall.is-reading .best__view { pointer-events: none; }
+.besthall.is-reading .best__closedoor { pointer-events: none; }
+
+.best__reader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.bcard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  outline: none;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+  filter: drop-shadow(0 30px 34px rgba(22, 13, 6, 0.42)) drop-shadow(0 8px 12px rgba(22, 13, 6, 0.32));
+}
+.bcard .bsheet {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(86, 62, 38, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.bcard .bsheet__tex { background-size: 420px 420px; }
+.bcard > .btag {
+  left: 18px;
+  bottom: -14px;
+  padding: 7px 14px 6px;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  transform: rotate(-1.2deg);
+}
+.bcard > .btag.btag--right { left: auto; right: 14px; transform: rotate(1.2deg); }
+.bcard > .btag.btag--center { left: 50%; transform: translateX(-50%) rotate(-1deg); }
+
+.bcard[data-id="sakura"]   { width: min(420px, 80vw, 52vh); }
+.bcard[data-id="city"]     { width: min(600px, 86vw, 100vh); }
+.bcard[data-id="trip"]     { width: min(620px, 86vw, 106vh); }
+.bcard[data-id="wechat"]   { width: min(520px, 86vw, 78vh); }
+.bcard[data-id="store"]    { width: min(388px, 74vw, 50vh); }
+.bcard[data-id="beads"]    { width: min(470px, 84vw, 56vh); }
+.bcard[data-id="tea"]      { width: min(420px, 78vw, 52vh); }
+.bcard[data-id="icecream"] { width: min(540px, 86vw, 62vh); }
+
+.bcard[data-id="sakura"]   .bsheet { aspect-ratio: 118 / 186; }
+.bcard[data-id="city"]     .bsheet { aspect-ratio: 212 / 136; }
+.bcard[data-id="trip"]     .bsheet { aspect-ratio: 226 / 126; }
+.bcard[data-id="wechat"]   .bsheet { aspect-ratio: 140 / 146; }
+.bcard[data-id="store"]    .bsheet { aspect-ratio: 94 / 178; }
+.bcard[data-id="beads"]    .bsheet { aspect-ratio: 150 / 158; }
+.bcard[data-id="tea"]      .bsheet { aspect-ratio: 116 / 186; }
+.bcard[data-id="icecream"] .bsheet { aspect-ratio: 162 / 152; }
+
+/* 阅读时标签的字号与纸面同比例；小票与吊牌的撕口在放大后更明显 */
+.bcard[data-id="store"] .bsheet,
+.bcard[data-id="beads"] .bsheet { border-radius: 0; }
+
+/* ============================================================
+   8. 手机竖屏：重新设计比例与陈列（不是把桌面版缩小）
+   ============================================================ */
+@media (max-width: 760px) {
+  .best__wall {
+    background-size: 480px 480px, 280px 280px, 100% 100%;
+  }
+  .best__floor { height: 22%; }
+  .best__floor::before { top: -16px; height: 18px; }
+  .best__sunpatch { left: -30%; top: 0; width: 112%; height: 74%; filter: blur(24px); opacity: 0.7; }
+  .best__beam { left: -36%; top: -8%; width: 118%; height: 112%; filter: blur(18px); opacity: 0.8; }
+
+  .best__stage {
+    top: calc(50% + 10px);
+    width: 440px;
+    height: 800px;
+  }
+  .best__ground { bottom: -74px; width: 540px; height: 130px; filter: blur(6px); }
+
+  .cab__crown { top: -18px; left: -14px; right: -14px; height: 34px; border-radius: 4px 4px 2px 2px; }
+  .cab__crown::before { left: 8px; right: 8px; top: 6px; }
+  .cab__crown::after { height: 6px; }
+  .cab__plinth { left: -10px; right: -10px; bottom: -13px; height: 26px; }
+  .cab__leg { bottom: -40px; width: 46px; height: 34px; }
+  .cab__leg--l { left: 30px; }
+  .cab__leg--r { right: 30px; }
+
+  .cab__inside { left: 26px; top: 34px; right: 26px; bottom: 32px; }
+  .in__back::after {
+    background: repeating-linear-gradient(90deg, rgba(22, 12, 5, 0) 0, rgba(22, 12, 5, 0) 62px, rgba(22, 12, 5, 0.34) 63px, rgba(255, 236, 206, 0.12) 64px, rgba(255, 236, 206, 0.12) 65px, rgba(22, 12, 5, 0) 66px);
+  }
+  .in__side { width: 14px; }
+  .in__top { height: 20px; }
+  .in__shelf { height: 14px; box-shadow: 0 2px 0 rgba(30, 17, 8, 0.55), 0 7px 9px -2px rgba(14, 7, 3, 0.58), inset 0 1px 0 rgba(255, 244, 222, 0.48); }
+  .in__shelf--1 { top: 234px; }
+  .in__shelf--2 { top: 478px; }
+  .in__light { opacity: 0.66; }
+  .bprop { display: none; }
+
+  .cf--l, .cf--r { width: 26px; }
+  .cf--t { left: 24px; right: 24px; height: 34px; }
+  .cf--b { left: 24px; right: 24px; height: 32px; }
+  .cab__frame::after { left: 26px; top: 34px; right: 26px; bottom: 32px; }
+
+  .cab__door { top: 34px; width: 194px; height: 734px; }
+  .cab__door--l { left: 26px; }
+  .cab__door--r { right: 26px; }
+  .door__glass { left: 22px; right: 22px; top: 26px; bottom: 32px; }
+  .df--l, .df--r { width: 22px; background-size: 100% 100%, 130px 100%; }
+  .df--t, .df--b { left: 22px; right: 22px; height: 26px; background-size: 100% 100%, 100% 96px; }
+  .df--b { height: 32px; }
+  .door__knob { width: 13px; height: 13px; top: 46%; }
+  .cab__door--l .door__knob { right: 7px; }
+  .cab__door--r .door__knob { left: 7px; }
+  .door__hinge { width: 7px; height: 26px; }
+  .door__hinge--t { top: 74px; }
+  .door__hinge--b { bottom: 74px; }
+  .cab__door--l .door__hinge { left: -5px; }
+  .cab__door--r .door__hinge { right: -5px; }
+
+  /* 三层重新编排：上层两件，中层三件，下层三件 */
+  .bitem--city     { --x: 12px;  --y: 40px;  --w: 172px; --h: 110px; --r: -2deg; }
+  .bitem--trip     { --x: 202px; --y: 58px;  --w: 172px; --h: 96px;  --r: 2.2deg; }
+  .bitem--sakura   { --x: 14px;  --y: 264px; --w: 84px;  --h: 136px; --r: -2deg; }
+  .bitem--store    { --x: 148px; --y: 276px; --w: 78px;  --h: 150px; --r: 1.2deg; }
+  .bitem--beads    { --x: 262px; --y: 272px; --w: 112px; --h: 124px; --r: 2.4deg; }
+  .bitem--wechat   { --x: 10px;  --y: 528px; --w: 112px; --h: 118px; --r: -1.5deg; }
+  .bitem--tea      { --x: 140px; --y: 506px; --w: 98px;  --h: 168px; --r: 1.6deg; }
+  .bitem--icecream { --x: 266px; --y: 546px; --w: 110px; --h: 104px; --r: 2deg; }
+
+  .bstring--store { top: -24px; height: 27px; }
+  .btag { font-size: 10.5px; padding: 4px 6px 3px; letter-spacing: 0.09em; bottom: -11px; }
+  .btag--right { right: 2px; }
+  .btape { height: 10px; }
+  .btape--city { width: 30px; }
+  .btape--pink { width: 32px; }
+  .btape--tea { width: 28px; }
+  .btape--sakura { width: 26px; }
+  .bclip { width: 24px; height: 18px; margin-left: -12px; top: -7px; }
+  .bclip::before { left: 3px; right: 3px; height: 10px; }
+  .bclip::after { left: 7px; right: 7px; top: -6px; height: 10px; }
+  .bpin { width: 9px; height: 9px; margin-left: -4.5px; }
+
+  /* 动效适当简化 */
+  .bitem--store, .bitem--beads { filter: drop-shadow(0 2px 3px rgba(18, 10, 4, 0.42)); }
+  .cab__door { transition-duration: 1.25s; }
+  .door__glass::before { transition-duration: 1.2s; }
+
+  /* 顶栏 */
+  .best__back { top: 8px; left: 8px; padding: 7px 12px 6px; font-size: 14px; }
+  .best__hint { top: 47px; font-size: 14.5px; letter-spacing: 0.13em; }
+  .best__closedoor { top: 41px; padding: 6px 13px 5px; font-size: 14.5px; letter-spacing: 0.1em; }
+  .best__next { right: 10px; bottom: 10px; padding: 9px 14px 8px; font-size: 14px; white-space: nowrap; }
+
+  /* 阅读层 */
+  .best__veil { background: radial-gradient(90% 86% at 50% 46%, rgba(30, 19, 10, 0.4) 0%, rgba(18, 11, 6, 0.66) 100%); }
+  .bcard { filter: drop-shadow(0 16px 18px rgba(22, 13, 6, 0.46)) drop-shadow(0 3px 5px rgba(22, 13, 6, 0.3)); }
+  .bcard .bsheet__tex { background-size: 280px 280px; }
+  .bcard > .btag { left: 10px; bottom: -12px; padding: 6px 11px 5px; font-size: 12px; letter-spacing: 0.13em; }
+  .bcard > .btag.btag--right { right: 8px; }
+  .bcard[data-id="sakura"] { width: min(420px, 78vw, 52vh); }
+  .bcard[data-id="store"]  { width: min(388px, 72vw, 50vh); }
+  .bcard[data-id="beads"]  { width: min(470px, 82vw, 56vh); }
+  .bcard[data-id="tea"]    { width: min(420px, 76vw, 52vh); }
+}
+
+/* 很矮的横屏（桌面宽但高度小）：再收一点阅读尺寸 */
+@media (max-height: 620px) and (min-width: 761px) {
+  .bcard[data-id="sakura"] { width: min(420px, 80vw, 48vh); }
+  .bcard[data-id="store"]  { width: min(388px, 74vw, 44vh); }
+  .bcard[data-id="tea"]    { width: min(420px, 78vw, 46vh); }
+}
+
+/* 性能较弱 / 减少动效：压掉最贵的光影层 */
+@media (prefers-reduced-motion: reduce) {
+  .best__motes { display: none; }
+  .best__beam { opacity: 0.5; }
+  .cab__door,
+  .door__glass::before,
+  .bitem { transition-duration: 0.01s !important; }
+}
+@media (max-width: 760px) {
+  .best__motes i:nth-child(n+9) { display: none; }
+}
+
+/* ============================================================
+   v42 灰石纸墙 + 手作拼贴 + 柜内档案纸颗粒纸纹
+   与首页 / 20 问 / 书籍 / 电影 / 影像志 / 最后一板块统一底色
+   ============================================================ */
+.hall.is-best {
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.20) 0%, rgba(34, 28, 34, 0.20) 100%),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+.best__wall {
+  background-color: #6f6c70;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    radial-gradient(58% 42% at 50% 30%, rgba(208, 160, 172, 0.20) 0%, rgba(208, 160, 172, 0) 70%),
+    radial-gradient(38% 34% at 12% 14%, rgba(141, 158, 152, 0.17) 0%, rgba(141, 158, 152, 0) 72%),
+    radial-gradient(42% 38% at 88% 78%, rgba(176, 118, 136, 0.19) 0%, rgba(176, 118, 136, 0) 74%),
+    linear-gradient(180deg, rgba(34, 28, 34, 0.20) 0%, rgba(34, 28, 34, 0.20) 100%),
+    url("../img/zine/paper-tooth.webp");
+  background-size: 200px 200px, auto, auto, auto, auto, 560px 560px;
+  background-position: 0 0, center, center, center, center, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  box-shadow: inset 0 -70px 90px -60px rgba(20, 16, 22, 0.36);
+}
+.best__wall::after {
+  background: radial-gradient(90% 92% at 50% 46%, rgba(14, 11, 16, 0) 48%, rgba(14, 11, 16, 0.42) 100%);
+}
+.best__floor {
+  background-color: #8c888c;
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    url("../img/zine/paper-tooth.webp"),
+    linear-gradient(180deg, #979397 0%, #837f84 46%, #6f6b71 100%);
+  background-size: 170px 170px, 420px 420px, 100% 100%;
+  background-blend-mode: multiply, soft-light, normal;
+  box-shadow: inset 0 26px 34px -20px rgba(24, 18, 26, 0.34);
+}
+.best__floor::before {
+  background: linear-gradient(180deg, #f5efe4 0%, #e9e0d3 58%, #cfc5b8 100%);
+  box-shadow: 0 3px 5px -1px rgba(32, 24, 30, 0.28), inset 0 1px 0 rgba(255, 252, 244, 0.7);
+}
+.best__sunpatch {
+  background: linear-gradient(104deg, rgba(238, 234, 236, 0.34) 0%, rgba(232, 228, 232, 0.14) 42%, rgba(232, 228, 232, 0) 78%);
+  opacity: 0.36;
+}
+.best__beam { opacity: 0.22; }
+
+/* 灰石墙上的手作拼贴：树稿、蜡烛水彩、百合、蕾丝、旧印刷与雨滴 */
+.best__collage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.bc {
+  position: absolute;
+  margin: 0;
+  opacity: 0.72;
+  filter: grayscale(0.14) sepia(0.08) contrast(0.96) drop-shadow(0 6px 10px rgba(20, 16, 24, 0.22));
+}
+.bc img { width: 100%; height: auto; display: block; }
+.bc--tree    { left: 1.5%; top: 4%; width: clamp(104px, 13vw, 186px); transform: rotate(-7deg); opacity: 0.58; }
+.bc--candles { right: 2%; top: 6%; width: clamp(92px, 11vw, 158px); transform: rotate(5deg); opacity: 0.64; }
+.bc--lily    { left: 1%; bottom: 15%; width: clamp(96px, 11vw, 164px); transform: rotate(-8deg); opacity: 0.62; mix-blend-mode: multiply; }
+.bc--lace    { right: 1.5%; bottom: 13%; width: clamp(100px, 12vw, 176px); transform: rotate(7deg); opacity: 0.52; }
+.bc--art     { left: 15%; top: 24%; width: clamp(64px, 7.6vw, 112px); transform: rotate(4deg); opacity: 0.48; mix-blend-mode: multiply; }
+.bc--wing    { right: 14%; top: 38%; width: clamp(64px, 7.6vw, 112px); transform: rotate(-9deg); opacity: 0.56; }
+.bc--drop    { right: 11%; bottom: 23%; width: clamp(52px, 5.8vw, 84px); transform: rotate(8deg); opacity: 0.82; }
+.bc__tape {
+  position: absolute;
+  display: block;
+  height: 16px;
+  width: 72px;
+  background: linear-gradient(180deg, rgba(248, 242, 230, 0.86), rgba(226, 214, 196, 0.7));
+  box-shadow: 0 1px 3px rgba(24, 18, 26, 0.18);
+  clip-path: polygon(0 10%, 2% 0, 98% 6%, 100% 0, 99% 90%, 97% 100%, 2% 94%, 0 100%);
+}
+.bc__tape--1 { left: 2.2%; top: 12%; transform: rotate(-14deg); }
+.bc__tape--2 { right: 2.4%; top: 14%; transform: rotate(12deg); }
+.bc__note {
+  position: absolute;
+  left: 2.5%;
+  bottom: 3.5%;
+  padding: 6px 12px 5px;
+  font-family: var(--f-hand);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: #342a30;
+  background: #f6f0e5;
+  border: 1px solid rgba(124, 36, 28, 0.16);
+  box-shadow: 2px 3px 0 rgba(124, 36, 28, 0.12), 0 6px 12px rgba(20, 16, 24, 0.22);
+  transform: rotate(-2.5deg);
+}
+
+/* 柜内档案纸：三层颗粒纸纹（细颗粒 + 纸纤维 + 旧纸起伏） */
+.bsheet__tex {
+  background-image:
+    url("../img/zine/grain-fine.png"),
+    url("../img/zine/paper-tooth.webp"),
+    url("../img/paper-bg.webp");
+  background-size: 140px 140px, 340px 340px, 240px 240px;
+  background-position: 0 0, 12px 8px, 0 0;
+  background-repeat: repeat, repeat, repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.46;
+}
+
+@media (max-width: 760px) {
+  .bc--art, .bc--wing, .bc--drop, .bc--candles, .bc__note, .bc__tape--1, .bc__tape--2 { display: none; }
+  .bc--tree    { left: -3%; top: 2%; width: 84px; opacity: 0.44; }
+  .bc--lily    { left: -4%; bottom: 13%; width: 86px; opacity: 0.48; }
+  .bc--lace    { right: -3%; bottom: 11%; width: 90px; opacity: 0.42; }
+}

@@ -1,0 +1,113 @@
+/* ============================================================
+   turn.css — 板块之间 · 从右往左翻页的 3D 转场
+   由 app.js 在切板时临时插入 body 的 .pt 层：
+     .pt__dim   下一页（新展厅）整体压暗，随翻页逐渐退去
+     .pt__cast  翻起的那一页投在下一页上的移动阴影
+     .pt__leaf  当前页，绕左侧书脊（0 50%）向后翻
+       .pt__bend  轻微扭转（右上角先被掀起的手感）
+         .turn__front  当前展厅的快照（.hall 同款底与排版）
+         .pt__shade    页面自身的光影：书脊暗、翻口亮
+   转场约 1 秒，结束后整个 .pt 层移除。
+   ============================================================ */
+
+.pt {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pt__dim {
+  position: absolute;
+  inset: 0;
+  background: #0c0704;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* 投在下一页上的移动阴影：从翻起页的翻口（左缘）向右散开 */
+.pt__cast {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(12, 7, 3, 0.62) 0%,
+    rgba(12, 7, 3, 0.52) 3%,
+    rgba(12, 7, 3, 0.36) 16%,
+    rgba(12, 7, 3, 0.2) 40%,
+    rgba(12, 7, 3, 0.07) 70%,
+    rgba(12, 7, 3, 0) 100%
+  );
+  opacity: 0;
+  transform-origin: 0 50%;
+  will-change: transform, opacity;
+}
+
+.pt__leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* 扭转已经并进 .pt__leaf 的投影矩阵；这层保留为纸张内容的包裹 */
+.pt__bend {
+  position: absolute;
+  inset: 0;
+}
+
+/* 当前展厅的快照：保留 .hall 的底色与作用域，但作为翻页的一面纸 */
+.pt .turn__front {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* 纸面光影：书脊处压暗 → 中段透亮 → 翻口一侧被光打亮 */
+.pt__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(
+      to right,
+      rgba(14, 8, 4, 0.5) 0%,
+      rgba(14, 8, 4, 0.3) 2.2%,
+      rgba(14, 8, 4, 0.13) 6%,
+      rgba(14, 8, 4, 0.03) 12%,
+      rgba(14, 8, 4, 0) 22%,
+      rgba(255, 250, 240, 0) 56%,
+      rgba(255, 250, 240, 0.1) 78%,
+      rgba(255, 250, 242, 0.26) 92%,
+      rgba(255, 252, 246, 0.44) 100%
+    );
+  opacity: 0;
+  will-change: opacity;
+}
+
+.pt--frozen { pointer-events: none; }
+
+/* 翻页进行中：新展厅先以终态就位，不被自身的入场过渡拖慢 */
+html.is-turning *,
+html.is-turning *::before,
+html.is-turning *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
